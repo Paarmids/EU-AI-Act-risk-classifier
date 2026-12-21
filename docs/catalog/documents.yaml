@@ -1,0 +1,337 @@
+# Cited document catalog
+# Every document the AI Act (as amended by Reg. 2026/1744), the GDPR overlap and the
+# Commission templates call for, with who writes it, the inputs it needs (ids from
+# inputs.yaml) and the build wave. `seen_at` lists competitors whose PUBLIC pages describe
+# producing it; "none_public" means no public description found, not proof they lack it.
+# catalog_version: 0.1.0  reviewed: 2026-12-21
+
+waves:
+  A: SME deployers and small providers (build first)
+  B: High-risk providers
+  C: GPAI model providers
+  later: Out of scope for v2
+
+documents:
+  # ---------------- Wave A ----------------
+  - id: classification_report
+    title: Classification report with reasoning
+    legal_basis: [Art. 5, Art. 6, Art. 50]
+    author: any
+    applies_when: always
+    inputs: [sys.name, sys.description, org.roles, scope.*, prohibited.*, hr.*, tr.*, gpai.status]
+    seen_at: [FLI checker, Commission checker, trail, Credo AI intake]
+    wave: A
+
+  - id: ai_inventory
+    title: AI inventory (register of systems)
+    legal_basis: [ISO/IEC 42001 practice]
+    author: organisation
+    applies_when: always
+    inputs: [sys.*, org.roles]
+    seen_at: [Credo AI, Saidot, trail, Modulos]
+    wave: A
+
+  - id: art6_4_assessment
+    title: Art. 6(4) not-high-risk assessment
+    legal_basis: [Art. 6(3), Art. 6(4)]
+    author: provider
+    applies_when: result.art63_exempt and role.provider
+    inputs: [sys.name, sys.intended_purpose, hr.annex_iii, hr.art63_conditions, hr.significant_risk_reasoning, hr.profiling]
+    seen_at: [none_public]
+    wave: A
+
+  - id: registration_simplified
+    title: Simplified EU database registration of an Art. 6(3) system
+    legal_basis: [Art. 49(2), Annex VIII]
+    author: provider
+    applies_when: result.art63_exempt and role.provider
+    inputs: [org.name, org.country, sys.name, sys.intended_purpose, hr.annex_iii, hr.art63_conditions, sys.markets]
+    seen_at: [none_public]
+    wave: A
+
+  - id: notice_chatbot
+    title: Chatbot disclosure notice
+    legal_basis: [Art. 50(1)]
+    author: provider
+    applies_when: tr.chatbot
+    inputs: [sys.name, org.name]
+    seen_at: [Credo AI transparency pack]
+    wave: A
+
+  - id: statement_synthetic_marking
+    title: Synthetic content marking statement
+    legal_basis: [Art. 50(2)]
+    author: provider
+    applies_when: tr.synthetic_content
+    inputs: [sys.name, sys.description]
+    seen_at: [Credo AI transparency pack]
+    wave: A
+
+  - id: notice_emotion_biometric
+    title: Emotion recognition or biometric categorisation notice
+    legal_basis: [Art. 50(3)]
+    author: deployer
+    applies_when: tr.emotion_or_biometric
+    inputs: [org.name, sys.name, priv.personal_data, priv.legal_basis]
+    seen_at: [none_public]
+    wave: A
+
+  - id: disclosure_deepfake_text
+    title: Deepfake and public-interest text disclosure
+    legal_basis: [Art. 50(4)]
+    author: deployer
+    applies_when: tr.deepfake or tr.public_interest_text
+    inputs: [org.name, sys.name]
+    seen_at: [Credo AI transparency pack]
+    wave: A
+
+  - id: ai_literacy_plan
+    title: AI literacy plan and training record
+    legal_basis: [Art. 4]
+    author: provider_and_deployer
+    applies_when: in_scope
+    inputs: [org.name, lit.roles, sys.name]
+    seen_at: [Credo AI (literacy in every pack)]
+    wave: A
+
+  - id: fria
+    title: Fundamental rights impact assessment
+    legal_basis: [Art. 27, Commission draft FRIA template (Nov 2026)]
+    author: deployer
+    applies_when: result.high_risk_annex_iii and role.deployer and (org.public_role or annex_iii in [svc-credit, svc-insurance])
+    inputs: [org.name, sys.name, sys.intended_purpose, dep.processes, dep.period_frequency, people.categories, risk.items, ov.who, mit.measures, mit.complaints, priv.existing_dpia]
+    structure: [processes, period_frequency, affected_categories, risks_of_harm, human_oversight, measures_if_materialised]
+    seen_at: [Credo AI deployer pack]
+    wave: A
+    note: Track the final Commission template; draft consultation closes 15 Jan 2027.
+
+  - id: fria_notification
+    title: FRIA notification to the market surveillance authority
+    legal_basis: [Art. 27(3)]
+    author: deployer
+    applies_when: documents.fria
+    inputs: [org.name, org.country, sys.name]
+    seen_at: [none_public]
+    wave: A
+
+  - id: dpia_linked
+    title: DPIA linked to the FRIA
+    legal_basis: [GDPR Art. 35, AI Act Art. 26(9), Art. 27(4)]
+    author: deployer
+    applies_when: priv.personal_data != none
+    inputs: [sys.description, priv.personal_data, priv.legal_basis, people.categories, risk.items, mit.measures]
+    seen_at: [Awesome]
+    wave: A
+
+  - id: notice_workers
+    title: Worker information notice
+    legal_basis: [Art. 26(7)]
+    author: deployer
+    applies_when: result.high_risk and people.workers_affected
+    inputs: [org.name, sys.name, sys.intended_purpose, ov.who]
+    seen_at: [none_public]
+    wave: A
+
+  - id: notice_affected_persons
+    title: Notice to affected persons
+    legal_basis: [Art. 26(11)]
+    author: deployer
+    applies_when: result.high_risk_annex_iii and role.deployer
+    inputs: [org.name, sys.name, sys.intended_purpose, mit.complaints]
+    seen_at: [none_public]
+    wave: A
+
+  - id: decision_explanation
+    title: Individual decision explanation (response template)
+    legal_basis: [Art. 86]
+    author: deployer
+    applies_when: result.high_risk_annex_iii and role.deployer
+    inputs: [sys.name, sys.intended_purpose, ov.who]
+    seen_at: [none_public]
+    wave: A
+
+  - id: oversight_record
+    title: Human oversight assignment record
+    legal_basis: [Art. 26(2)]
+    author: deployer
+    applies_when: result.high_risk and role.deployer
+    inputs: [ov.who, sys.name]
+    seen_at: [none_public]
+    wave: A
+
+  # ---------------- Wave B ----------------
+  - id: vendor_questionnaire
+    title: Vendor AI questionnaire and evidence request
+    legal_basis: [Art. 25, Art. 26]
+    author: deployer
+    applies_when: sys.sourcing in [bought, used_as_service]
+    inputs: [sys.vendor, sys.name, sys.intended_purpose]
+    seen_at: [Credo AI vendor portal, trail vendor management]
+    wave: B
+
+  - id: technical_documentation
+    title: Technical documentation
+    legal_basis: [Art. 11, Annex IV]
+    author: provider
+    applies_when: result.high_risk and role.provider
+    inputs: [sys.*, tech.*, conf.standards, ops.pmm_data, risk.items]
+    structure: [general_description, elements_and_development, monitoring_functioning_control, performance_metrics, risk_management, lifecycle_changes, standards_applied, declaration_copy, post_market_plan]
+    seen_at: [trail, Modulos, Credo AI documentation pack]
+    wave: B
+
+  - id: instructions_for_use
+    title: Instructions for use
+    legal_basis: [Art. 13]
+    author: provider
+    applies_when: result.high_risk and role.provider
+    inputs: [org.name, sys.intended_purpose, tech.accuracy_metrics, tech.robustness_security, ov.who, tech.compute_lifetime, tech.logging]
+    seen_at: [none_public]
+    wave: B
+
+  - id: risk_management_file
+    title: Risk management file
+    legal_basis: [Art. 9]
+    author: provider
+    applies_when: result.high_risk and role.provider
+    inputs: [risk.items, mit.measures, people.categories]
+    seen_at: [Saidot library, Credo AI risk register]
+    wave: B
+
+  - id: data_governance_record
+    title: Data governance record and dataset card
+    legal_basis: [Art. 10]
+    author: provider
+    applies_when: result.high_risk and role.provider
+    inputs: [sys.datasets, tech.data_governance, priv.personal_data]
+    seen_at: [Credo AI dataset cards]
+    wave: B
+
+  - id: model_card
+    title: Model or system card
+    legal_basis: [Annex IV, Art. 13 (supporting)]
+    author: provider
+    applies_when: role.provider
+    inputs: [sys.models, sys.intended_purpose, tech.accuracy_metrics, risk.items]
+    seen_at: [Credo AI model cards]
+    wave: B
+
+  - id: qms_manual
+    title: Quality management system manual
+    legal_basis: [Art. 17]
+    author: provider
+    applies_when: result.high_risk and role.provider
+    inputs: [org.name, org.size, conf.standards]
+    seen_at: [Modulos, trail]
+    wave: B
+
+  - id: eu_declaration
+    title: EU declaration of conformity
+    legal_basis: [Art. 47, Annex V]
+    author: provider
+    applies_when: result.high_risk and role.provider
+    inputs: [org.name, org.country, sys.name, conf.standards, conf.route]
+    seen_at: [none_public]
+    wave: B
+
+  - id: registration_full
+    title: EU database registration pack
+    legal_basis: [Art. 49(1), Annex VIII]
+    author: provider
+    applies_when: result.high_risk_annex_iii and role.provider
+    inputs: [org.name, org.country, sys.name, sys.intended_purpose, sys.markets, conf.route]
+    seen_at: [none_public]
+    wave: B
+
+  - id: pmm_plan
+    title: Post-market monitoring plan
+    legal_basis: [Art. 72]
+    author: provider
+    applies_when: result.high_risk and role.provider
+    inputs: [ops.pmm_data, tech.logging, risk.items]
+    seen_at: [none_public]
+    wave: B
+
+  - id: incident_report
+    title: Serious incident report
+    legal_basis: [Art. 73]
+    author: provider
+    applies_when: result.high_risk and role.provider
+    inputs: [ops.incidents, org.name, sys.name]
+    seen_at: [none_public]
+    wave: B
+
+  # ---------------- Wave C ----------------
+  - id: gpai_training_summary
+    title: Public summary of training content
+    legal_basis: [Art. 53(1)(d), Commission template (Jul 2025)]
+    author: gpai_provider
+    applies_when: gpai.status != none
+    inputs: [org.name, sys.models, gpai.data_sources, gpai.tdm_optout, gpai.illegal_content]
+    structure: [general_information, list_of_data_sources, data_processing_aspects]
+    seen_at: [none_public]
+    wave: C
+
+  - id: gpai_tech_doc
+    title: Model technical documentation for the AI Office
+    legal_basis: [Art. 53(1)(a), Annex XI]
+    author: gpai_provider
+    applies_when: gpai.status in [gpai, systemic]
+    inputs: [sys.models, gpai.training_compute, gpai.data_sources, tech.accuracy_metrics]
+    seen_at: [none_public]
+    wave: C
+
+  - id: gpai_downstream_info
+    title: Information for downstream providers
+    legal_basis: [Art. 53(1)(b), Annex XII]
+    author: gpai_provider
+    applies_when: gpai.status in [gpai, systemic]
+    inputs: [sys.models, sys.intended_purpose, tech.accuracy_metrics]
+    seen_at: [none_public]
+    wave: C
+
+  - id: gpai_copyright_policy
+    title: Copyright policy
+    legal_basis: [Art. 53(1)(c)]
+    author: gpai_provider
+    applies_when: gpai.status != none
+    inputs: [org.name, gpai.tdm_optout]
+    seen_at: [none_public]
+    wave: C
+
+  # ---------------- Later ----------------
+  - id: ropa_ai
+    title: Records of processing for AI systems
+    legal_basis: [GDPR Art. 30]
+    author: controller
+    wave: later
+    seen_at: [trail, Awesome]
+  - id: authorised_rep_mandate
+    title: Authorised representative mandate
+    legal_basis: [Art. 22, Art. 54]
+    author: non_eu_provider
+    wave: later
+    seen_at: [none_public]
+  - id: supplier_agreement
+    title: Agreement with high-risk component suppliers
+    legal_basis: [Art. 25(4)]
+    author: provider_and_supplier
+    wave: later
+    seen_at: [Awesome (contracts)]
+  - id: gpai_systemic_file
+    title: Systemic-risk evaluation and incident file
+    legal_basis: [Art. 55]
+    author: systemic_gpai_provider
+    wave: later
+    seen_at: [none_public]
+  - id: ai_policy
+    title: Organisational AI policy
+    legal_basis: [ISO/IEC 42001 practice]
+    author: organisation
+    wave: later
+    seen_at: [trail, Awesome]
+  - id: framework_mapping
+    title: ISO 42001 and NIST AI RMF mapping
+    legal_basis: [voluntary]
+    author: organisation
+    wave: later
+    seen_at: [Credo AI, Modulos, trail]
