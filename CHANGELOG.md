@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- MCP server (`packages/mcp`): an AI assistant can run an assessment with the same engine, with four read-only tools: `get_missing_inputs`, `classify_ai_system`, `list_applicable_documents` and `render_document`. It is one bundled file that needs only Node.
+
 ## v2.0.0 (21 Dec 2026)
 
 Version 2 turns the single-page classifier into a catalog-driven workspace that also writes the documents a system needs. The free classifier is unchanged for its users and still runs offline.

@@ -233,9 +233,16 @@ Waves B and C start only if the interviews show demand beyond Wave A. Otherwise 
   - A document needs review only when something it uses changed: its template, structure, required questions, its own inputs, or (for documents that print it) the classification. A catch-all regenerates it as of the issue date and compares the text.
 
 ### Phase 8: Wave C GPAI and MCP (weeks 15-16)
-- [ ] Templates: gpai_training_summary (three sections), gpai_tech_doc (Annex XI), gpai_downstream_info (Annex XII), gpai_copyright_policy.
-- [ ] MCP server: `classify_ai_system`, `list_applicable_documents`, `get_missing_inputs`, `render_document`, all calling the same engine package.
-- Success: Claude completes a chatbot assessment end to end over MCP.
+- [ ] Templates: gpai_training_summary (three sections), gpai_tech_doc (Annex XI), gpai_downstream_info (Annex XII), gpai_copyright_policy. Not started: Wave C is behind the gate before Phase 6 (interviews).
+- [x] MCP server: `classify_ai_system`, `list_applicable_documents`, `get_missing_inputs`, `render_document`, all calling the same engine package (`packages/mcp`).
+- Success: Claude completes a chatbot assessment end to end over MCP. Tested with a scripted MCP client in place of Claude, from no answers to a complete chatbot notice. Trying it with Claude itself is a step for the user (setup in `packages/mcp/README.md`).
+- Done 2026-12-21 (MCP server only): 10 tests.
+- Decisions made in Phase 8:
+  - Built with the official TypeScript MCP SDK, over stdio, and bundled with esbuild into one file (`dist/cited-mcp.mjs`, committed and checked in CI) so it runs with plain Node and no install. Not published to npm yet.
+  - The tools reuse the web app's question planner (`plan()`) and value checker (`checkValue()`), so the assistant asks the same questions in the same order as the workspace.
+  - Read-only and offline: no storage, no network. Every tool takes the full answers each time, so the server holds no state.
+  - In the tools, `[]` for a multiple-choice input means "none of these apply" and counts as an answer, for the questions and for completeness. The web form cannot say this yet: it treats those questions as unanswered and assumes "none", which is why its result shows unanswered classification questions.
+  - Invalid answers come back as tool errors that name the expected value, all at once, so the assistant can correct them without guessing.
 
 ### Phase 9: Launch (week 17)
 - [x] README case study, demo video, public catalogs with CONTRIBUTING for legal corrections. Case study: the bank credit scoring example, from the engine's own output. Video: `docs/demo/` (47 s, recorded by a script so it can be redone after UI changes). `CONTRIBUTING.md` plus issue forms for legal corrections and bugs.

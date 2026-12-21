@@ -10,7 +10,7 @@
   ],
   "scripts": {
     "test": "npm test --workspaces",
-    "build": "npm run build -w packages/rules && npm run build -w packages/catalog && npm run build -w packages/docgen && npm run build -w packages/classic && npm run build -w packages/web",
+    "build": "npm run build -w packages/rules && npm run build -w packages/catalog && npm run build -w packages/docgen && npm run build -w packages/classic && npm run build -w packages/web && npm run build -w packages/mcp",
     "typecheck": "tsc --noEmit",
     "e2e": "npm run e2e -w packages/web"
   },

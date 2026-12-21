@@ -1,0 +1,17 @@
+{
+  "name": "@cited/mcp",
+  "version": "2.0.0",
+  "private": true,
+  "description": "MCP server: classify an AI system under the EU AI Act, list its documents, find missing answers and render documents, with the same engine as the web app",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "cited-mcp": "./dist/cited-mcp.mjs" },
+  "scripts": {
+    "build": "node build.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.0.0"
+  }
+}

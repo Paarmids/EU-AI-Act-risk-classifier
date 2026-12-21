@@ -97,6 +97,7 @@ The page (`packages/classic/index.src.html`) is plain HTML, CSS and JavaScript w
 | `packages/classic` | The free single-page classifier |
 | `packages/web` | The workspace (beta), built into `app/` |
 | `packages/extract` | Optional AI pre-fill and section drafting service (Python, FastAPI, Claude API) |
+| `packages/mcp` | MCP server, so an AI assistant can run an assessment with the same engine |
 
 Legal modelling decisions are recorded in `docs/solutions/legal-modelling/`.
 
@@ -128,6 +129,10 @@ If you run the `packages/extract` service and enter its address under **AI pre-f
 
 The model never classifies: the rules engine computes the tier from the answers, as without pre-fill. With pre-fill off (the default), nothing leaves the browser. With it on, only what you send by clicking goes to the service and from there to the Claude API. See `packages/extract/README.md` for privacy and how the output is checked, and `docs/evals/prefill/` for the eval.
 
+## Use it from an AI assistant (MCP)
+
+`packages/mcp` is an MCP server for Claude Code, Claude Desktop or any MCP client. With it, the assistant asks the questions and explains, while the engine decides the classification, obligations, dates and citations. It has four read-only tools: the questions still to ask, the classification, the applicable documents, and rendering a document. It is one file that needs only Node, and it makes no network calls. Setup: [packages/mcp/README.md](packages/mcp/README.md).
+
 ## Legal coverage
 
 | Area | Articles |
@@ -151,7 +156,7 @@ Needs Node 22.18 or later (it runs TypeScript files directly).
 
 ```bash
 npm ci          # dev tooling only; the page itself has no dependencies
-npm test        # 384 tests across the six packages
+npm test        # 394 tests across the seven packages
 npm run build   # rules, catalogs, index.html, then app/
 npm run e2e     # drives the built workspace in Chromium (needs Playwright installed;
                 # with PYTHON set, also pre-fill against a fake model)
@@ -177,6 +182,7 @@ GitHub Pages serves the `main` branch root. `index.html` is the whole app.
 - `packages/engine/tests/citations.test.ts`: every reference the engine can emit is in `rules.yaml`.
 - `packages/web/test`: which questions the workspace asks and when, organisation answers shared across systems, importing classifier exports, storage, and the checks on pre-fill replies and service addresses.
 - `packages/extract/tests`: the pre-fill service with a fake model: catalog-generated validation, dropped proposals and quote checks, refusals and API errors, the HTTP API, drafting only from a document's declared inputs, and the article references shared with the TypeScript side.
+- `packages/mcp/test`: the MCP tools against the engine, a complete chatbot assessment over MCP with a scripted client, and the bundled server over stdio.
 - `packages/web/e2e/run.cjs`: a browser run of the built workspace (`npm run e2e`), not part of CI.
 
 ## Limits
@@ -188,7 +194,6 @@ This is a screening aid, not legal advice. It does not cover the duties of impor
 - Importer and distributor duties (Art. 23-24)
 - Link each obligation to the relevant Commission guidelines and harmonised standards as they are published
 - Provider documents for high-risk systems (technical documentation, instructions for use, risk management, quality management), if interviews show demand
-- An MCP server, so an assistant can classify a system and list its documents with the same engine
 - Linking to the final Commission FRIA template once adopted (change tracking will flag FRIAs issued on the draft)
 
 ## Contributing

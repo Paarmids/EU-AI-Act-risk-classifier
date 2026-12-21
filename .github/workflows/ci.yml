@@ -25,4 +25,4 @@ jobs:
           pip install -e 'packages/extract[dev]'
           cd packages/extract && pytest
       - name: Check the committed build outputs are up to date
-        run: git diff --exit-code index.html app packages/rules/generated packages/catalog/generated packages/catalog/src/generated packages/docgen/generated
+        run: git diff --exit-code index.html app packages/rules/generated packages/catalog/generated packages/catalog/src/generated packages/docgen/generated packages/mcp/dist
