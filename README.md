@@ -63,21 +63,21 @@ Two notes come with it: systems placed on the market before 2 Dec 2027 are only 
 
 ```mermaid
 flowchart TD
-  A[Answers] --> B{In scope?<br/>Art. 2, 3(1)}
-  B -- no --> X[Outside the Act]
-  B -- yes --> C{Prohibited?<br/>Art. 5}
-  C -- yes --> P[Prohibited]
-  C -- no --> D{Annex I product with<br/>third-party assessment?}
-  D -- yes --> H[High-risk]
-  D -- no --> E{Annex III use case?}
-  E -- yes --> F{Profiling, or no<br/>Art. 6(3) condition?}
+  A["Answers"] --> B{"In scope?<br/>Art. 2, 3(1)"}
+  B -- no --> X["Outside the Act"]
+  B -- yes --> C{"Prohibited?<br/>Art. 5"}
+  C -- yes --> P["Prohibited"]
+  C -- no --> D{"Annex I product with<br/>third-party assessment?"}
+  D -- yes --> H["High-risk"]
+  D -- no --> E{"Annex III use case?"}
+  E -- yes --> F{"Profiling, or no<br/>Art. 6(3) condition?"}
   F -- yes --> H
-  F -- no --> G[Not high-risk:<br/>document + register]
+  F -- no --> G["Not high-risk:<br/>document + register"]
   E -- no --> T
-  G --> T{Art. 50 trigger?}
-  T -- yes --> L[Transparency obligations]
-  T -- no --> M[Minimal risk]
-  H & L & M & G --> O[Obligations by role and date<br/>+ GPAI overlay, Art. 51-55]
+  G --> T{"Art. 50 trigger?"}
+  T -- yes --> L["Transparency obligations"]
+  T -- no --> M["Minimal risk"]
+  H & L & M & G --> O["Obligations by role and date<br/>+ GPAI overlay, Art. 51-55"]
 ```
 
 The engine (`packages/engine/src/engine.ts`) is a **pure, deterministic function**: `classify(answers, today)` returns the tier, reasons, obligations and notes. It uses no language model, so the same input always gives the same, auditable output. The legal tables (prohibited practices, Annex III, Art. 6(3) conditions, Art. 50 duties) and the application dates sit in `packages/rules/rules.yaml`, each entry with its source and the date it applies from, so a legal update is a data change, not a rewrite.
