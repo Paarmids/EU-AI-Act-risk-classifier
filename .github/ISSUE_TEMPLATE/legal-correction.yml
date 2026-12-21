@@ -1,0 +1,42 @@
+name: Legal correction
+description: The tool says something the AI Act does not, misses a duty, or uses a wrong date.
+labels: [legal]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks. Please use made-up examples only, never client or personal data.
+  - type: textarea
+    id: says
+    attributes:
+      label: What the tool says
+      description: The result, obligation, date or document text, and the answers that produce it. The classifier's JSON export is easiest.
+    validations:
+      required: true
+  - type: textarea
+    id: law
+    attributes:
+      label: What the law says
+      description: Quote the provision.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: EUR-Lex link to the article, or official guidance (Commission guidelines, AI Office FAQ, harmonised standard).
+    validations:
+      required: true
+  - type: dropdown
+    id: certainty
+    attributes:
+      label: How settled is this?
+      options:
+        - Clear from the text
+        - Settled by official guidance
+        - A matter of interpretation
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else

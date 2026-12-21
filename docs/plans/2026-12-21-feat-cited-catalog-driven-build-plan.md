@@ -238,20 +238,23 @@ Waves B and C start only if the interviews show demand beyond Wave A. Otherwise 
 - Success: Claude completes a chatbot assessment end to end over MCP.
 
 ### Phase 9: Launch (week 17)
-- [ ] README case study, demo video, public catalogs with CONTRIBUTING for legal corrections.
-- [ ] Interview notes and pricing findings in `docs/research/`.
-- Success: live demo, repo, MCP package.
+- [x] README case study, demo video, public catalogs with CONTRIBUTING for legal corrections. Case study: the bank credit scoring example, from the engine's own output. Video: `docs/demo/` (47 s, recorded by a script so it can be redone after UI changes). `CONTRIBUTING.md` plus issue forms for legal corrections and bugs.
+- [ ] Interview notes and pricing findings in `docs/research/`. The interview guide, note template and findings table are in place; no interviews have been held, so there are no findings yet.
+- Success: live demo, repo, MCP package. Live demo and repo: done. MCP package: not built (Phase 8 was skipped at the gate).
+- Done 2026-12-21, except the interviews and the MCP package. Acceptance criteria reviewed below; two tests added for criteria that had no direct test (the triggered_by property over the scenario matrix, and what every document shows).
 
 ## Acceptance criteria
 
-- [ ] Both catalogs validate in CI; every document input resolves; every expression parses.
-- [ ] Each input is asked at most once per organisation or per system, never per document.
-- [ ] Classification, applicability, obligations, dates and citations come only from engine + rules + catalog.
-- [ ] A document with `triggered_by` applies exactly when the engine emits that obligation (property test over the Phase 2 matrix).
-- [ ] Every rendered document shows: legal basis, law version reviewed, "draft for review" marking on LLM sections, generation date.
-- [ ] FRIA covers all six Art. 27(1) elements and the draft template's affected-group and likelihood/severity scales.
-- [ ] No user text stored server-side; pre-fill is opt-in and needs confirmation.
-- [ ] 60+ engine and catalog tests, the LLM eval report, CI on every push.
+Checked 2026-12-21:
+
+- [x] Both catalogs validate in CI; every document input resolves; every expression parses. (`packages/catalog/test`)
+- [x] Each input is asked at most once per organisation or per system, never per document. (`packages/web/test/questions.test.ts`, `workspace.test.ts`)
+- [x] Classification, applicability, obligations, dates and citations come only from engine + rules + catalog. (The pre-fill service returns proposals only; `packages/engine/tests/citations.test.ts`.)
+- [x] A document with `triggered_by` applies exactly when the engine emits that obligation (property test over the Phase 2 matrix). (`engine-link.test.ts`, on two dates; prohibited and out-of-scope systems get only the documents that always apply, by design.)
+- [x] Every rendered document shows: legal basis, law version reviewed, "draft for review" marking on LLM sections, generation date. (`docgen.test.ts`, "acceptance" and "AI drafts")
+- [x] FRIA covers all six Art. 27(1) elements and the draft template's affected-group and likelihood/severity scales. (`risk.items` has low/medium/high likelihood and severity; the catalog `structure` enforces the six sections.)
+- [x] No user text stored server-side; pre-fill is opt-in and needs confirmation. (`packages/extract`; e2e step 9)
+- [ ] 60+ engine and catalog tests, the LLM eval report, CI on every push. Tests and CI: done (384 JS tests, 60 Python tests). The LLM eval report is pending: it needs an Anthropic API key, outside cloud sessions.
 
 ## Test scenarios
 

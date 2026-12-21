@@ -1,7 +1,7 @@
 // Keeps the catalog and the engine in step: obligation refs, engine inputs, and usage.
 import { describe, expect, test } from 'vitest';
 import { classify, DEFAULTS, ENGINE_INPUTS } from '../src/engine.ts';
-import { DOCUMENTS, INPUTS } from '../src/documents.ts';
+import { applicableDocuments, DOCUMENTS, INPUTS } from '../src/documents.ts';
 import { fromV1, V1_KEYS } from '../src/v1-adapter.ts';
 import { scenarios } from './scenarios.ts';
 import type { Answers } from '../../catalog/src/generated/types.ts';
@@ -36,5 +36,28 @@ describe('catalog and engine agree', () => {
     const used = new Set<string>(ENGINE_INPUTS);
     for (const d of DOCUMENTS) [...d.inputs.required, ...d.inputs.optional].forEach(id => used.add(id));
     expect(INPUTS.map(i => i.id).filter(id => !used.has(id))).toEqual([]);
+  });
+});
+
+describe('obligation-driven documents (property over the scenario matrix)', () => {
+  // For every scenario and both application dates around the Omnibus deadlines: a document
+  // with triggered_by applies exactly when the engine emits one of its refs, except that
+  // prohibited and out-of-scope systems get no document beyond those that always apply.
+  const triggered = DOCUMENTS.filter(d => d.triggered_by && d.wave !== 'later');
+  const cases = [...scenarios().map(fromV1), ...extra];
+  test.each(['2026-12-21', '2028-12-31'])('on %s', today => {
+    let checked = 0;
+    for (const a of cases) {
+      const r = classify(a, today);
+      const refs = new Set(r.obligations.map(o => o.ref));
+      const blocked = r.tier === 'prohibited' || r.tier === 'out_of_scope';
+      const got = new Set(applicableDocuments(a, r).map(d => d.id));
+      for (const d of triggered) {
+        const expected = !blocked && d.triggered_by!.some(ref => refs.has(ref));
+        if (got.has(d.id as never) !== expected) throw new Error(`${d.id} for ${JSON.stringify(a)} on ${today}: expected ${expected}`);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(1000);
   });
 });

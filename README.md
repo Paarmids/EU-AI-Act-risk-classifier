@@ -8,6 +8,10 @@ A screening tool that classifies an AI system under the EU AI Act and lists the 
 
 ![Screenshot](docs/screenshot.png)
 
+**Demo (47 seconds):** a bank's credit scoring system, from example to issued FRIA and change tracking. [MP4 version](docs/demo/demo.mp4).
+
+![Demo of the workspace](docs/demo/demo.gif)
+
 ## The problem
 
 Working out where an AI system sits under the AI Act is a repetitive first step in every AI compliance review. Doing it properly means checking scope, eight prohibited practices plus two new ones, Annex I product rules, 17 Annex III use cases with the Article 6(3) exemption, four transparency duties and the GPAI chapter. You then have to map the result to obligations that differ by role and now have **different application dates** after the Omnibus.
@@ -22,6 +26,38 @@ This tool automates that first pass. A user answers plain-language questions, se
 - **Flags traps** such as profiling blocking the Art. 6(3) exemption, deployers becoming providers under Art. 25, and the FRIA duty for credit and insurance deployers.
 - **Exports** a Markdown report or JSON (answers plus result) for use in other workflows.
 - **Six worked examples**: CV screening, bank credit scoring, customer service chatbot, court document sorter (6(3) exemption), staff emotion monitoring (prohibited) and a spam filter.
+
+## Case study: a bank's credit scoring model
+
+A bank buys a credit scoring model from a vendor and uses it to decide on consumer loans. It is the deployer, not the provider. This is the "Bank credit scoring" example in the workspace; the results below are the tool's own output on 21 Dec 2026.
+
+**Three answers settle the classification:** the role (deployer), the Annex III use case (creditworthiness assessment), and that the system profiles people. The example adds only a name and a description.
+
+**Classification: high-risk AI system**, for two reasons, each cited:
+
+- Annex III, point 5(b): creditworthiness assessment or credit scoring of natural persons.
+- Art. 6(3), last subparagraph: the system profiles natural persons, so the Art. 6(3) exemption can never apply.
+
+**Eight deployer obligations**, each with its date. AI literacy (Art. 4) applies now; the rest apply from 2 Dec 2027 after the Digital Omnibus:
+
+| Obligation | Article |
+| --- | --- |
+| Use the system according to its instructions, with competent human oversight | Art. 26(1)-(2) |
+| Check input data and monitor operation | Art. 26(4)-(5) |
+| Keep automatically generated logs for at least six months | Art. 26(6) |
+| Inform people that they are subject to the system | Art. 26(11) |
+| Explain individual decisions on request | Art. 86 |
+| Use the provider's information for the GDPR DPIA | Art. 26(9); GDPR Art. 35 |
+| Fundamental rights impact assessment before first use | Art. 27 |
+| AI literacy of staff who operate the system | Art. 4 |
+
+Two notes come with it: systems placed on the market before 2 Dec 2027 are only caught if significantly changed afterwards (Art. 111(2)), and the bank would become the provider if it rebranded, substantially modified or repurposed the system (Art. 25(1)).
+
+**Eight documents apply**, each because of a named obligation: the classification report, the inventory entry, the AI literacy plan, the FRIA and its notification to the market surveillance authority, the notice to affected persons, the decision explanation template and the human oversight record. The DPIA joins them once the bank says the system processes personal data. Each shows how complete it is and links to the questions still missing. The FRIA, for example, starts at 10%: it needs the processes, the period of use, the people affected, the risks with their likelihood and severity, the oversight and the mitigations.
+
+**What a consultant would do next:** answer the remaining questions once (organisation answers are shared by every system), download the FRIA and the notices as Word files, have the fixed wording checked, then *Record as issued* and *Mark as reviewed*. From then on, the workspace says what changed and which issued documents need another look: if the Commission publishes its final FRIA template, if a deadline moves again, or if the bank changes how it uses the system.
+
+**What it does not do:** decide borderline cases, or replace a lawyer's review. Each template says it has not been reviewed by a lawyer until its review date is set, and every reference in every document comes from the article registry in `rules.yaml`.
 
 ## How it works
 
@@ -115,7 +151,7 @@ Needs Node 22.18 or later (it runs TypeScript files directly).
 
 ```bash
 npm ci          # dev tooling only; the page itself has no dependencies
-npm test        # 366 tests across the six packages
+npm test        # 384 tests across the six packages
 npm run build   # rules, catalogs, index.html, then app/
 npm run e2e     # drives the built workspace in Chromium (needs Playwright installed;
                 # with PYTHON set, also pre-fill against a fake model)
@@ -137,6 +173,7 @@ GitHub Pages serves the `main` branch root. `index.html` is the whole app.
 - `packages/catalog` and `packages/rules`: schema checks, including deliberately broken catalogs and rules that must be rejected.
 - `packages/docgen/test`: every Wave A document rendered for a blank system, each example and a fully answered system; no reference outside `rules.yaml`; nothing missing when everything is answered; escaping of user text; the Word file's contents; the inventory CSV (including formula injection); and templates that must be rejected.
 - `packages/docgen/test/changes.test.ts`: change tracking: law changes kept apart from answer changes, moved dates, answers the catalog no longer accepts, and documents flagged for review (including a swapped-in final FRIA template) with their issued text unchanged.
+- `packages/engine/tests/engine-link.test.ts`: the catalog and the engine in step, including a property check over the whole scenario matrix that each obligation-triggered document applies exactly when the engine emits its obligation.
 - `packages/engine/tests/citations.test.ts`: every reference the engine can emit is in `rules.yaml`.
 - `packages/web/test`: which questions the workspace asks and when, organisation answers shared across systems, importing classifier exports, storage, and the checks on pre-fill replies and service addresses.
 - `packages/extract/tests`: the pre-fill service with a fake model: catalog-generated validation, dropped proposals and quote checks, refusals and API errors, the HTTP API, drafting only from a document's declared inputs, and the article references shared with the TypeScript side.
@@ -150,7 +187,13 @@ This is a screening aid, not legal advice. It does not cover the duties of impor
 
 - Importer and distributor duties (Art. 23-24)
 - Link each obligation to the relevant Commission guidelines and harmonised standards as they are published
-- Provider documents for high-risk systems (technical documentation, instructions for use, risk management, quality management)
+- Provider documents for high-risk systems (technical documentation, instructions for use, risk management, quality management), if interviews show demand
+- An MCP server, so an assistant can classify a system and list its documents with the same engine
+- Linking to the final Commission FRIA template once adopted (change tracking will flag FRIAs issued on the draft)
+
+## Contributing
+
+Legal corrections are the most useful contribution, and they don't need code: open an issue with the **Legal correction** form. [CONTRIBUTING.md](CONTRIBUTING.md) explains where each rule lives, how to propose a change, and how users who relied on the old answer are told about it.
 
 ## Author
 
