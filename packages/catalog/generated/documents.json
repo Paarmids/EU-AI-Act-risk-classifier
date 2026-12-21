@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.3.0",
+  "catalog_version": "0.4.0",
   "waves": {
     "A": "SME deployers and small providers (build first)",
     "B": "High-risk providers",

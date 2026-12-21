@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cited workspace (beta): EU AI Act inventory and documents</title>
+<meta name="description" content="Keep an inventory of your AI systems, classify each under the EU AI Act, and see which compliance documents apply and what is still missing. Everything stays in your browser.">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Cited workspace <span class="beta">beta</span></h1>
+    <p>Your AI systems, their EU AI Act classification, and the documents each one needs. Everything stays in this browser.</p>
+  </div>
+  <a class="back" href="../">Quick classifier</a>
+</header>
+
+<div class="layout">
+  <aside id="sidebar" aria-label="AI systems">
+    <h2>AI systems</h2>
+    <ul id="systemList"></ul>
+    <div class="actions">
+      <button type="button" id="newSystem">New system</button>
+      <label class="sr" for="examples">Start from an example</label>
+      <select id="examples"><option value="">Start from an example…</option></select>
+      <button type="button" id="openImport">Import classifier JSON</button>
+      <button type="button" id="exportWs">Export workspace</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </aside>
+
+  <main id="main">
+    <div id="empty" class="emptyState" hidden>
+      <h2>No AI systems yet</h2>
+      <p>Add a system, start from one of the examples, or import a JSON export from the quick classifier.</p>
+    </div>
+    <form id="form" autocomplete="off" hidden>
+      <div class="sysHead">
+        <h2 id="sysTitle"></h2>
+        <button type="button" id="deleteSystem" class="danger">Delete system</button>
+      </div>
+      <section id="stage-classify" aria-labelledby="h-classify">
+        <h3 id="h-classify">1. Classify <small id="count-classify"></small></h3>
+        <div class="qs"></div>
+      </section>
+      <section id="stage-documents" aria-labelledby="h-documents">
+        <h3 id="h-documents">2. For your documents <small id="count-documents"></small></h3>
+        <fieldset class="waves">
+          <legend>Documents to prepare</legend>
+          <label><input type="checkbox" checked disabled> Deployer and SME documents (Wave A)</label>
+          <label><input type="checkbox" id="waveB"> Provider pack for high-risk systems (Wave B)</label>
+          <label><input type="checkbox" id="waveC"> General-purpose AI model documents (Wave C)</label>
+        </fieldset>
+        <div class="qs"></div>
+      </section>
+      <details id="stage-optional">
+        <summary><h3>3. Optional detail <small id="count-optional"></small></h3></summary>
+        <div class="qs"></div>
+      </details>
+    </form>
+  </main>
+
+  <aside id="result" aria-label="Result" hidden></aside>
+</div>
+
+<dialog id="importDialog">
+  <form method="dialog" id="importForm">
+    <h2>Import from the quick classifier</h2>
+    <p>In the quick classifier, use <b>Copy JSON</b>, then paste it here or choose a saved file.</p>
+    <textarea id="importText" rows="8" aria-label="Classifier JSON"></textarea>
+    <input type="file" id="importFile" accept="application/json,.json" aria-label="JSON file">
+    <p id="importError" class="error" role="alert"></p>
+    <div class="dialogActions">
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button type="button" id="doImport">Import</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

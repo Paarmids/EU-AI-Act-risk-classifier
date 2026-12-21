@@ -11,7 +11,7 @@
 #   ask_when    Expression (grammar: packages/catalog/README.md). The input is only
 #               asked, and only counts towards completeness, when this holds.
 
-catalog_version: 0.3.0
+catalog_version: 0.4.0
 
 groups:
   - id: org
@@ -315,6 +315,7 @@ inputs:
   - id: people.workers_affected
     group: people
     classifier: true
+    ask_when: "answers.org.roles includes deployer"
     type: boolean
     label: Workers are affected
     sources: [Art. 26(7)]

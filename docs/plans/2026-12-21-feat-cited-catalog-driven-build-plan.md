@@ -154,12 +154,19 @@ Each phase is one `/ce:work` session ending in green tests and a `/ce:review`. W
   - `result.roles` carries the effective roles after Art. 25(1), and document rules such as `role.provider` read it.
 
 ### Phase 3: Generated intake and inventory (weeks 4-5)
-- [ ] Wizard renders from `inputs.json`, grouped, applying `ask_when` and the "needed by something" rule.
-- [ ] Inventory: many systems per workspace in IndexedDB, with models, datasets, agents and vendor; `sys.*` inventory fields are optional so they do not inflate the question count.
-- [ ] Organisation inputs entered once and shared across systems.
-- [ ] Per-document completeness meters with "missing inputs" jump links.
-- [ ] Import of v1 JSON exports through the adapter.
+- [x] Wizard renders from `inputs.json`, grouped, applying `ask_when` and the "needed by something" rule (`packages/web/src/model/questions.ts`). Three stages: classify, for your documents, optional detail.
+- [x] Inventory: many systems per workspace in IndexedDB, with models, datasets, agents and vendor; `sys.*` inventory fields beyond the core ones are optional, so they do not inflate the question count.
+- [x] Organisation inputs entered once and shared across systems; a new or imported system fills only unanswered organisation inputs and reports conflicts.
+- [x] Per-document completeness meters with "missing inputs" jump links.
+- [x] Import of v1 JSON exports through the adapter; export of the whole workspace as JSON.
 - Success: the chatbot preset shows 16 or fewer questions before its first result (test counts them); a new user reaches a classification in under 5 minutes (timed script).
+- Done 2026-12-21: the chatbot needs 15 classification questions (unit test with the exact list, and the browser run). The browser run (`npm run e2e`) completes the chatbot notice from a blank workspace in 7 actions; how long that takes a person is an estimate (15 short questions, about 3 to 4 minutes), not a measurement. Served at `/app/` on the existing Pages site, so no settings change was needed.
+- Decisions made in Phase 3:
+  - `people.workers_affected` is now asked only of deployers (catalog 0.4.0).
+  - Waves B and C are off by default and switched on per workspace session; their questions only appear when switched on.
+  - Unanswered classification questions use the engine defaults, and the result says how many are unanswered.
+  - The questionnaire shows only legal sources under each question; competitor references stay in the catalog.
+  - Not in this phase: a link from the quick classifier to the workspace (the free page is unchanged), and running the browser check in CI.
 
 ### Phase 4: Document engine and Wave A templates (weeks 6-8)
 - [ ] `packages/docgen`: template format, renderer, DOCX export, citation injector reading `rules.yaml`.

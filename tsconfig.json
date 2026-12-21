@@ -14,12 +14,18 @@
     "resolveJsonModule": true,
     "types": [
       "node"
+    ],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
     ]
   },
   "include": [
     "packages/*/src/**/*",
     "packages/*/test/**/*.ts",
     "packages/*/tests/**/*.ts",
-    "packages/*/build.ts"
+    "packages/*/build.ts",
+    "packages/web/vite.config.ts"
   ]
 }

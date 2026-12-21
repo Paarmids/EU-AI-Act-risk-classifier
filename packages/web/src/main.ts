@@ -1,0 +1,281 @@
+// The Cited workspace UI. Plain DOM, no framework. All decisions come from the model
+// (questions.ts, workspace.ts), which comes from the engine and the catalog.
+import { plan, unansweredClassifierInputs, GROUPS, INPUT_BY_ID, type Plan, type Stage } from './model/questions.ts';
+import { activeSystem, addSystem, emptyWorkspace, importV1Json, mergedAnswers, removeSystem, selectSystem, setAnswer, type Workspace } from './model/workspace.ts';
+import { indexedDbStore, memoryStore, type Store } from './model/storage.ts';
+import { optionText, COUNTRIES } from './model/labels.ts';
+import { PRESETS } from './model/presets.ts';
+import { fmt } from '../../engine/src/engine.ts';
+import type { Answers, InputId, Wave } from '../../catalog/src/generated/types.ts';
+import type { ResolvedInput } from '../../catalog/src/load.ts';
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+const pad = (n: number) => String(n).padStart(2, '0');
+const d = new Date();
+const TODAY = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+let store: Store;
+let ws: Workspace = emptyWorkspace();
+let waves: Wave[] = ['A'];
+let current: Plan | null = null;
+let formKey = '';
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
+// ---- persistence ------------------------------------------------------------
+function commit(next: Workspace, opts: { form?: boolean } = {}) {
+  ws = next;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { store.save(ws).catch(() => status('Could not save to this browser\u2019s storage.')); }, 250);
+  render(opts.form ?? false);
+}
+const status = (msg: string) => { $('status').textContent = msg; };
+
+// ---- widgets ------------------------------------------------------------------
+const BLANK = '<option value="">Not answered</option>';
+
+function widget(i: ResolvedInput, value: unknown): string {
+  const id = i.id;
+  const name = `in-${id}`;
+  switch (i.type) {
+    case 'boolean':
+      return `<select id="${name}" data-input="${id}" data-kind="boolean">${BLANK}<option value="true"${value === true ? ' selected' : ''}>Yes</option><option value="false"${value === false ? ' selected' : ''}>No</option></select>`;
+    case 'enum':
+      return `<select id="${name}" data-input="${id}" data-kind="enum">${BLANK}${(i.options ?? []).map(o => `<option value="${esc(o)}"${value === o ? ' selected' : ''}>${esc(optionText(i.options_from, o).label)}</option>`).join('')}</select>`;
+    case 'multi_enum': {
+      const chosen = Array.isArray(value) ? value : [];
+      return `<div class="checks" data-input="${id}" data-kind="multi_enum">${(i.options ?? []).map(o => {
+        const t = optionText(i.options_from, o);
+        return `<label class="opt"><input type="checkbox" value="${esc(o)}"${chosen.includes(o) ? ' checked' : ''}><span>${esc(t.label)}${t.ref ? ` <span class="ref">${esc(t.ref)}</span>` : ''}</span></label>`;
+      }).join('')}</div>`;
+    }
+    case 'longtext': case 'file_or_text':
+      return `<textarea id="${name}" data-input="${id}" data-kind="text" rows="3">${esc(value)}</textarea>`;
+    case 'number':
+      return `<input id="${name}" type="number" data-input="${id}" data-kind="number" value="${esc(value)}"${i.unit ? ` aria-describedby="${name}-unit"` : ''}>${i.unit ? ` <span id="${name}-unit" class="unit">${esc(i.unit)}</span>` : ''}`;
+    case 'country':
+      return `<input id="${name}" list="countries" data-input="${id}" data-kind="text" value="${esc(value)}">`;
+    case 'multi_country':
+      return `<input id="${name}" data-input="${id}" data-kind="csv" value="${esc(Array.isArray(value) ? value.join(', ') : '')}" placeholder="e.g. Netherlands, Germany">`;
+    case 'list':
+      if (!i.fields) return `<textarea id="${name}" data-input="${id}" data-kind="lines" rows="3" placeholder="One per line">${esc(Array.isArray(value) ? value.join('\n') : '')}</textarea>`;
+      return rows(i, Array.isArray(value) ? value : []);
+    case 'integration':
+      return `<p class="hint">Connecting training runs is not available yet.</p>`;
+    default:
+      return `<input id="${name}" data-input="${id}" data-kind="text" value="${esc(value)}">`;
+  }
+}
+
+function rows(i: ResolvedInput, value: Record<string, string>[]): string {
+  const fields = i.fields!;
+  const cell = (f: string, v: string | undefined, r: number) => {
+    const opts = i.enums?.[f];
+    const label = `${f.replace(/_/g, ' ')}, row ${r + 1}`;
+    return opts
+      ? `<select data-field="${f}" aria-label="${esc(label)}">${BLANK}${opts.map(o => `<option${v === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+      : `<input data-field="${f}" value="${esc(v)}" aria-label="${esc(label)}">`;
+  };
+  return `<div class="rows" data-input="${i.id}" data-kind="rows">
+    <table><thead><tr>${fields.map(f => `<th>${esc(f.replace(/_/g, ' '))}</th>`).join('')}<th></th></tr></thead>
+    <tbody>${value.map((row, r) => `<tr>${fields.map(f => `<td>${cell(f, row[f], r)}</td>`).join('')}<td><button type="button" class="link" data-remove-row="${r}">Remove</button></td></tr>`).join('')}</tbody></table>
+    <button type="button" class="link" data-add-row>Add a row</button></div>`;
+}
+
+function readWidget(el: HTMLElement): unknown {
+  const kind = el.dataset.kind;
+  if (kind === 'boolean') { const v = (el as HTMLSelectElement).value; return v === '' ? undefined : v === 'true'; }
+  if (kind === 'enum') return (el as HTMLSelectElement).value || undefined;
+  if (kind === 'number') { const v = (el as HTMLInputElement).value; return v === '' ? undefined : Number(v); }
+  if (kind === 'multi_enum') return [...el.querySelectorAll<HTMLInputElement>('input:checked')].map(x => x.value);
+  if (kind === 'csv') return (el as HTMLInputElement).value.split(',').map(s => s.trim()).filter(Boolean);
+  if (kind === 'lines') return (el as HTMLTextAreaElement).value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (kind === 'rows') {
+    return [...el.querySelectorAll('tbody tr')].map(tr => Object.fromEntries(
+      [...tr.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-field]')].filter(x => x.value !== '').map(x => [x.dataset.field!, x.value])));
+  }
+  return (el as HTMLInputElement).value;
+}
+
+// ---- rendering --------------------------------------------------------------
+/** Only the legal sources are shown to users; competitor references stay in the catalog. */
+const LEGAL = /^(Art\.|Annex|Reg\.|GDPR|AI Act|Commission)/;
+const legal = (sources: string[]) => {
+  const l = sources.filter(x => LEGAL.test(x));
+  return l.length ? `<small class="src">Legal basis: ${esc(l.join(', '))}</small>` : '';
+};
+const STAGES: Stage[] = ['classify', 'documents', 'optional'];
+
+function renderForm(p: Plan, a: Answers) {
+  const values = a as Record<string, unknown>;
+  const focused = document.activeElement as HTMLElement | null;
+  const focusId = focused?.id, focusInput = focused?.closest<HTMLElement>('[data-input]')?.dataset.input;
+  for (const stage of STAGES) {
+    const qs = p.questions.filter(q => q.stage === stage);
+    let html = '', lastGroup = '';
+    for (const q of qs) {
+      const i = INPUT_BY_ID.get(q.id)!;
+      if (q.group !== lastGroup) { html += `<h4 class="group">${esc(GROUPS.find(g => g.id === q.group)?.label)}</h4>`; lastGroup = q.group; }
+      const shared = i.scope === 'org' ? '<span class="shared" title="Answered once for the whole organisation">Shared by all systems</span>' : '';
+      const labelFor = ['multi_enum', 'list', 'integration'].includes(i.type) && !(i.type === 'list' && !i.fields) ? '' : ` for="in-${esc(q.id)}"`;
+      html += `<div class="q" id="q-${esc(q.id)}"><label class="qlabel"${labelFor}>${esc(i.label)} ${shared}</label>${widget(i, values[q.id])}${legal(i.sources)}</div>`;
+    }
+    const sec = $(`stage-${stage}`);
+    sec.querySelector('.qs')!.innerHTML = html || '<p class="hint">Nothing to answer here for this system.</p>';
+    $(`count-${stage}`).textContent = `${qs.length} question${qs.length === 1 ? '' : 's'}`;
+  }
+  if (focusId && document.getElementById(focusId)) document.getElementById(focusId)!.focus();
+  else if (focusInput) document.querySelector<HTMLElement>(`[data-input="${CSS.escape(focusInput)}"] input, [data-input="${CSS.escape(focusInput)}"]`)?.focus();
+}
+
+function meter(ratio: number) {
+  const pct = Math.round(ratio * 100);
+  return `<span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Complete"><span style="width:${pct}%"></span></span><span class="pct">${pct}%</span>`;
+}
+
+function renderResult(p: Plan, a: Answers) {
+  const r = p.result;
+  const missingClassifier = unansweredClassifierInputs(a, p);
+  const label = (id: string) => INPUT_BY_ID.get(id as InputId)?.label ?? id;
+  const waveName: Record<string, string> = { A: 'Deployer and SME documents', B: 'Provider pack', C: 'GPAI model documents' };
+  const docsByWave = (['A', 'B', 'C'] as const).map(w => [w, p.documents.filter(d => d.wave === w)] as const).filter(([, ds]) => ds.length);
+  $('result').innerHTML = `
+    <div class="tier t-${r.tier}"><span>${esc(r.tier_name)}</span>${r.art63_exempt ? '<em>Art. 6(3) exemption claimed</em>' : ''}${r.gpai !== 'none' ? '<em>GPAI model obligations</em>' : ''}</div>
+    ${missingClassifier.length ? `<p class="assume">${missingClassifier.length} classification question${missingClassifier.length === 1 ? ' is' : 's are'} still unanswered, so this result assumes the usual answer. <a href="#q-${esc(missingClassifier[0])}" data-jump="${esc(missingClassifier[0])}">Go to the first one</a></p>` : ''}
+    <h3>Documents</h3>
+    ${docsByWave.map(([w, ds]) => `<h4>${esc(waveName[w])}</h4><ul class="docs">${ds.map(doc => {
+      const c = p.completeness.get(doc.id)!;
+      return `<li><div class="drow"><strong>${esc(doc.title)}</strong>${meter(c.ratio)}</div><small class="because">${doc.because === 'always' ? 'Needed for every system' : doc.because.startsWith('Art.') ? 'Required by ' + esc(doc.because) : 'Applies because of your answers'}</small>${c.missing.length ? `<details><summary>${c.missing.length} missing</summary><ul class="missing">${c.missing.map(id => `<li><a href="#q-${esc(id)}" data-jump="${esc(id)}">${esc(label(id))}</a></li>`).join('')}</ul></details>` : ''}</li>`;
+    }).join('')}</ul>`).join('')}
+    <h3>Why</h3>
+    <ul class="why">${(r.reasons.length ? r.reasons : [{ text: 'None of the prohibited, high-risk or transparency triggers apply.', ref: 'Art. 95' }]).map(x => `<li>${esc(x.text)} <span class="ref">${esc(x.ref)}</span></li>`).join('')}</ul>
+    <details class="obl"><summary><h3>${r.obligations.length} obligation${r.obligations.length === 1 ? '' : 's'}</h3></summary>
+    <ul>${r.obligations.map(o => `<li><strong>${esc(o.title)}</strong> <span class="ref">${esc(o.ref)}</span> <span class="st ${o.status.applies ? 'now' : 'later'}">${esc(o.status.label)}</span><br><small>${esc(o.who)}</small></li>`).join('')}</ul></details>
+    ${r.notes.length ? `<details><summary><h3>${r.notes.length} note${r.notes.length === 1 ? '' : 's'}</h3></summary><ul>${r.notes.map(n => `<li>${esc(n.text)} <span class="ref">${esc(n.ref)}</span></li>`).join('')}</ul></details>` : ''}
+    <p class="fine">Law reviewed ${esc(fmt(r.law_reviewed))}, rules ${esc(r.rules_version)}. A screening aid, not legal advice.</p>`;
+}
+
+function renderSidebar() {
+  $('systemList').innerHTML = ws.systems.map(s => {
+    const a = mergedAnswers(ws, s.id);
+    const t = plan(a, { today: TODAY, waves }).result;
+    return `<li><button type="button" data-select="${esc(s.id)}" aria-current="${s.id === ws.activeId}"><span>${esc((a as Record<string, unknown>)['sys.name'] || 'Untitled system')}</span><small class="badge t-${t.tier}">${esc(t.tier_short)}</small></button></li>`;
+  }).join('');
+}
+
+function render(forceForm: boolean) {
+  const s = activeSystem(ws);
+  $('empty').hidden = !!s;
+  $('form').hidden = !s;
+  $('result').hidden = !s;
+  renderSidebar();
+  if (!s) { current = null; formKey = ''; return; }
+  const a = mergedAnswers(ws, s.id);
+  current = plan(a, { today: TODAY, waves });
+  $('sysTitle').textContent = String((a as Record<string, unknown>)['sys.name'] || 'Untitled system');
+  const key = s.id + '|' + current.questions.map(q => q.stage + q.id).join(',');
+  if (forceForm || key !== formKey) { renderForm(current, a); formKey = key; }
+  renderResult(current, a);
+}
+
+// ---- events -------------------------------------------------------------------
+function onFormChange(e: Event) {
+  const s = activeSystem(ws);
+  if (!s) return;
+  const t = e.target as HTMLElement;
+  const host = t.closest<HTMLElement>('[data-input]');
+  if (!host) return;
+  // Typing in a text field updates the result as you go; lists and choices on change.
+  commit(setAnswer(ws, s.id, host.dataset.input as InputId, readWidget(host)));
+}
+
+function jumpTo(id: string) {
+  const q = document.getElementById(`q-${id}`);
+  if (!q) return;
+  const opt = q.closest('details');
+  if (opt && !opt.open) opt.open = true;
+  q.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  q.querySelector<HTMLElement>('input, select, textarea')?.focus({ preventScroll: true });
+  q.classList.add('flash');
+  setTimeout(() => q.classList.remove('flash'), 1200);
+}
+
+function wire() {
+  const form = $('form');
+  form.addEventListener('input', onFormChange);
+  form.addEventListener('change', onFormChange);
+  form.addEventListener('submit', e => e.preventDefault());
+  form.addEventListener('click', e => {
+    const t = e.target as HTMLElement;
+    const host = t.closest<HTMLElement>('[data-kind="rows"]');
+    const s = activeSystem(ws);
+    if (!host || !s) return;
+    const id = host.dataset.input as InputId;
+    const value = readWidget(host) as Record<string, string>[];
+    if (t.matches('[data-add-row]')) commit(setAnswer(ws, s.id, id, [...value, {}]), { form: true });
+    else if (t.dataset.removeRow !== undefined) commit(setAnswer(ws, s.id, id, value.filter((_, i) => i !== Number(t.dataset.removeRow))), { form: true });
+  });
+  document.addEventListener('click', e => {
+    const j = (e.target as HTMLElement).closest<HTMLElement>('[data-jump]');
+    if (j) { e.preventDefault(); jumpTo(j.dataset.jump!); }
+  });
+  $('systemList').addEventListener('click', e => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-select]');
+    if (b) commit(selectSystem(ws, b.dataset.select!), { form: true });
+  });
+  $('newSystem').addEventListener('click', () => { commit(addSystem(ws).ws, { form: true }); status('New system added.'); $('in-sys.name')?.focus(); });
+  const ex = $<HTMLSelectElement>('examples');
+  ex.insertAdjacentHTML('beforeend', PRESETS.map((p, i) => `<option value="${i}">${esc(p.label)}</option>`).join(''));
+  ex.addEventListener('change', () => {
+    if (ex.value === '') return;
+    const p = PRESETS[Number(ex.value)];
+    const r = addSystem(ws, p.answers);
+    commit(r.ws, { form: true });
+    status(`Added the example \u201c${p.label}\u201d.` + (r.conflicts.length ? ` Kept your organisation\u2019s answers for: ${r.conflicts.map(id => INPUT_BY_ID.get(id)?.label).join(', ')}.` : ''));
+    ex.value = '';
+  });
+  $('deleteSystem').addEventListener('click', () => {
+    const s = activeSystem(ws);
+    if (s && confirm('Delete this system and its answers? Organisation answers are kept.')) { commit(removeSystem(ws, s.id), { form: true }); status('System deleted.'); }
+  });
+  for (const w of ['B', 'C'] as const) {
+    $<HTMLInputElement>(`wave${w}`).addEventListener('change', e => {
+      waves = (e.target as HTMLInputElement).checked ? [...waves, w] : waves.filter(x => x !== w);
+      render(false);
+    });
+  }
+  $('exportWs').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(ws, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `cited-workspace-${TODAY}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  const dlg = $<HTMLDialogElement>('importDialog');
+  $('openImport').addEventListener('click', () => { $('importError').textContent = ''; $<HTMLTextAreaElement>('importText').value = ''; dlg.showModal(); });
+  $<HTMLInputElement>('importFile').addEventListener('change', async e => {
+    const f = (e.target as HTMLInputElement).files?.[0];
+    if (f) $<HTMLTextAreaElement>('importText').value = await f.text();
+  });
+  $('doImport').addEventListener('click', () => {
+    try {
+      const r = importV1Json(ws, $<HTMLTextAreaElement>('importText').value);
+      dlg.close();
+      commit(r.ws, { form: true });
+      status('Imported.' + (r.conflicts.length ? ` Kept your organisation\u2019s answers for: ${r.conflicts.map(id => INPUT_BY_ID.get(id)?.label).join(', ')}.` : ''));
+    } catch (err) {
+      $('importError').textContent = (err as Error).message;
+    }
+  });
+}
+
+async function start() {
+  document.body.insertAdjacentHTML('beforeend', `<datalist id="countries">${COUNTRIES.map(c => `<option value="${c}">`).join('')}</datalist>`);
+  try { store = indexedDbStore(); ws = await store.load(); }
+  catch { store = memoryStore(); status('This browser does not allow saving here; your answers last until you close the tab.'); }
+  wire();
+  render(true);
+}
+
+start();

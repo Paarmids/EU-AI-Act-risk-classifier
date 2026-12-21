@@ -2,7 +2,9 @@
 
 A screening tool that classifies an AI system under the EU AI Act and lists the obligations that follow, each with its article and the date it applies. It reflects the Act as amended by the **Digital Omnibus on AI (Regulation (EU) 2026/1744)**, in force since 27 July 2026.
 
-**Live demo:** https://paarmids.github.io/EU-AI-Act-risk-classifier/
+**Live demo:** https://paarmids.github.io/EU-AI-Act-risk-classifier/ (quick classifier)
+
+**Workspace (beta):** https://paarmids.github.io/EU-AI-Act-risk-classifier/app/ (inventory of systems, generated questionnaire, document completeness)
 
 ![Screenshot](docs/screenshot.png)
 
@@ -56,8 +58,20 @@ The page (`packages/classic/index.src.html`) is plain HTML, CSS and JavaScript w
 | `packages/catalog` | The input and document catalogs: schemas, loader, expression language, generated types |
 | `packages/engine` | `classify`, document applicability and completeness, and the adapter for v1 answers |
 | `packages/classic` | The free single-page classifier |
+| `packages/web` | The workspace (beta), built into `app/` |
 
 Legal modelling decisions are recorded in `docs/solutions/legal-modelling/`.
+
+## The workspace (beta)
+
+`app/` is a second page for people with more than one AI system. It keeps an inventory of systems in the browser (IndexedDB; nothing is sent anywhere) and generates its questionnaire from the input catalog:
+
+- Organisation answers (name, size, public role and so on) are asked once and shared by every system.
+- A question only appears when the classification or an applicable document needs it, and follow-up questions only once the question they depend on is answered. The customer service chatbot example needs 15 questions before its first result.
+- Each applicable document shows a completeness meter, with links to the questions still missing.
+- JSON exports from the quick classifier can be imported as systems, and the whole workspace can be exported as a file.
+
+Document templates and drafting come in later phases.
 
 ## Legal coverage
 
@@ -82,12 +96,15 @@ Needs Node 22.18 or later (it runs TypeScript files directly).
 
 ```bash
 npm ci          # dev tooling only; the page itself has no dependencies
-npm test        # 130 tests across the four packages
-npm run build   # rules, catalogs, then index.html
+npm test        # 150 tests across the five packages
+npm run build   # rules, catalogs, index.html, then app/
+npm run e2e     # drives the built workspace in Chromium (needs Playwright installed)
 open index.html # or serve the folder with any static server
 ```
 
-CI (`.github/workflows/ci.yml`) runs the tests, the type check and the build on every push, and fails if the committed `index.html` or any generated file is out of date.
+CI (`.github/workflows/ci.yml`) runs the tests, the type check and the build on every push, and fails if the committed `index.html`, `app/` or any generated file is out of date.
+
+For the workspace during development: `npm run dev -w packages/web`.
 
 GitHub Pages serves the `main` branch root. `index.html` is the whole app.
 
@@ -98,6 +115,8 @@ GitHub Pages serves the `main` branch root. `index.html` is the whole app.
 - `packages/engine/tests/legal-fixes.test.ts`: one group of tests per legal fix.
 - `packages/engine/tests/documents.test.ts`: which documents apply in each example, and how completeness is counted.
 - `packages/catalog` and `packages/rules`: schema checks, including deliberately broken catalogs and rules that must be rejected.
+- `packages/web/test`: which questions the workspace asks and when, organisation answers shared across systems, importing classifier exports, storage.
+- `packages/web/e2e/run.cjs`: a browser run of the built workspace (`npm run e2e`), not part of CI.
 
 ## Limits
 

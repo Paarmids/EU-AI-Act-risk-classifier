@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.3.0",
+  "catalog_version": "0.4.0",
   "groups": [
     {
       "id": "org",
@@ -672,6 +672,7 @@
       "id": "people.workers_affected",
       "group": "people",
       "classifier": true,
+      "ask_when": "answers.org.roles includes deployer",
       "type": "boolean",
       "label": "Workers are affected",
       "sources": [
