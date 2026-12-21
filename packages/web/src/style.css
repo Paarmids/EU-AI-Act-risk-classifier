@@ -93,3 +93,25 @@ dialog { border: 1px solid var(--line); border-radius: 10px; max-width: 560px; w
 dialog textarea { width: 100%; max-width: none; margin: 8px 0; }
 .dialogActions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
 .error { color: var(--red); min-height: 1.5em; }
+
+/* documents */
+.dtools { display: flex; gap: 12px; margin: 2px 0; font-size: 14px; }
+.soon { display: block; color: var(--mute); font-size: 13px; }
+.pair { font-size: 14px; display: flex; gap: 8px; align-items: baseline; }
+dialog.docDialog { max-width: 860px; max-height: calc(100vh - 48px); padding: 0; }
+.docHead { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.docHead h2 { margin: 0; font-size: 18px; }
+.docHead .dialogActions { margin: 0; }
+.docDialog > .assume { margin: 12px 20px 0; }
+.docBody { padding: 4px 20px 20px; line-height: 1.5; }
+.docBody h1 { font-size: 22px; }
+.docBody h2 { font-size: 18px; margin-top: 24px; }
+.docBody h3 { font-size: 16px; }
+.docBody table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; font-size: 14px; }
+.docBody th, .docBody td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+.docBody th { background: #f5f7fa; }
+.docBody mark.missing { background: #fff1b8; font-weight: 600; padding: 0 2px; }
+.docBody .note { background: #fffaf0; border-left: 4px solid var(--amber); padding: 8px 12px; }
+.docBody .note.info { background: #f2f5f9; border-left-color: var(--line); }
+.docBody .cite { white-space: nowrap; }
+dialog::backdrop { background: rgba(20, 24, 32, 0.45); }

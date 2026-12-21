@@ -3,9 +3,10 @@
 import { plan, unansweredClassifierInputs, GROUPS, INPUT_BY_ID, type Plan, type Stage } from './model/questions.ts';
 import { activeSystem, addSystem, emptyWorkspace, importV1Json, mergedAnswers, removeSystem, selectSystem, setAnswer, type Workspace } from './model/workspace.ts';
 import { indexedDbStore, memoryStore, type Store } from './model/storage.ts';
-import { optionText, COUNTRIES } from './model/labels.ts';
+import { optionText, COUNTRIES } from '../../docgen/src/labels.ts';
 import { PRESETS } from './model/presets.ts';
 import { fmt } from '../../engine/src/engine.ts';
+import { hasTemplate, renderDocument, toHtml, toMarkdown, toDocx, inventoryCsv, inventoryMarkdown, type RenderedDocument } from '../../docgen/src/index.ts';
 import type { Answers, InputId, Wave } from '../../catalog/src/generated/types.ts';
 import type { ResolvedInput } from '../../catalog/src/load.ts';
 
@@ -145,7 +146,8 @@ function renderResult(p: Plan, a: Answers) {
     <h3>Documents</h3>
     ${docsByWave.map(([w, ds]) => `<h4>${esc(waveName[w])}</h4><ul class="docs">${ds.map(doc => {
       const c = p.completeness.get(doc.id)!;
-      return `<li><div class="drow"><strong>${esc(doc.title)}</strong>${meter(c.ratio)}</div><small class="because">${doc.because === 'always' ? 'Needed for every system' : doc.because.startsWith('Art.') ? 'Required by ' + esc(doc.because) : 'Applies because of your answers'}</small>${c.missing.length ? `<details><summary>${c.missing.length} missing</summary><ul class="missing">${c.missing.map(id => `<li><a href="#q-${esc(id)}" data-jump="${esc(id)}">${esc(label(id))}</a></li>`).join('')}</ul></details>` : ''}</li>`;
+      const tools = hasTemplate(doc.id) ? `<div class="dtools"><button type="button" class="link" data-preview="${esc(doc.id)}">Preview</button><button type="button" class="link" data-download="${esc(doc.id)}" data-format="md">Markdown</button><button type="button" class="link" data-download="${esc(doc.id)}" data-format="docx">Word</button></div>` : '<small class="soon">Template coming in a later release</small>';
+      return `<li><div class="drow"><strong>${esc(doc.title)}</strong>${meter(c.ratio)}</div>${tools}<small class="because">${doc.because === 'always' ? 'Needed for every system' : doc.because.startsWith('Art.') ? 'Required by ' + esc(doc.because) : 'Applies because of your answers'}</small>${c.missing.length ? `<details><summary>${c.missing.length} missing</summary><ul class="missing">${c.missing.map(id => `<li><a href="#q-${esc(id)}" data-jump="${esc(id)}">${esc(label(id))}</a></li>`).join('')}</ul></details>` : ''}</li>`;
     }).join('')}</ul>`).join('')}
     <h3>Why</h3>
     <ul class="why">${(r.reasons.length ? r.reasons : [{ text: 'None of the prohibited, high-risk or transparency triggers apply.', ref: 'Art. 95' }]).map(x => `<li>${esc(x.text)} <span class="ref">${esc(x.ref)}</span></li>`).join('')}</ul>
@@ -200,6 +202,48 @@ function jumpTo(id: string) {
   setTimeout(() => q.classList.remove('flash'), 1200);
 }
 
+// ---- documents ----------------------------------------------------------------------
+function download(name: string, data: BlobPart, type: string) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const slug = (s: unknown) => String(s || 'system').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'system';
+
+function currentDocument(id: string): RenderedDocument | null {
+  const s = activeSystem(ws);
+  if (!s || !current) return null;
+  return renderDocument(id, mergedAnswers(ws, s.id), current.result, TODAY);
+}
+
+async function downloadDocument(id: string, format: 'md' | 'docx') {
+  const doc = currentDocument(id);
+  if (!doc) return;
+  const s = activeSystem(ws)!;
+  const name = `${slug((mergedAnswers(ws, s.id) as Record<string, unknown>)['sys.name'])}-${id}-${TODAY}.${format}`;
+  if (format === 'md') return download(name, toMarkdown(doc), 'text/markdown');
+  status('Preparing the Word file\u2026');
+  try {
+    download(name, (await toDocx(doc)) as BlobPart, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    status('Word file ready.');
+  } catch {
+    status('Could not create the Word file. Download the Markdown version instead.');
+  }
+}
+
+let previewId = '';
+function preview(id: string) {
+  const doc = currentDocument(id);
+  if (!doc) return;
+  previewId = id;
+  $('docTitle').textContent = doc.title;
+  $('docMissing').textContent = doc.meta.missing.length ? `${doc.meta.missing.length} answer${doc.meta.missing.length === 1 ? ' is' : 's are'} still missing and marked in the text.` : 'Every answer this document needs is filled in.';
+  $('docBody').innerHTML = toHtml(doc);
+  $<HTMLDialogElement>('docDialog').showModal();
+}
+
 function wire() {
   const form = $('form');
   form.addEventListener('input', onFormChange);
@@ -216,8 +260,13 @@ function wire() {
     else if (t.dataset.removeRow !== undefined) commit(setAnswer(ws, s.id, id, value.filter((_, i) => i !== Number(t.dataset.removeRow))), { form: true });
   });
   document.addEventListener('click', e => {
-    const j = (e.target as HTMLElement).closest<HTMLElement>('[data-jump]');
-    if (j) { e.preventDefault(); jumpTo(j.dataset.jump!); }
+    const t = e.target as HTMLElement;
+    const j = t.closest<HTMLElement>('[data-jump]');
+    if (j) { e.preventDefault(); jumpTo(j.dataset.jump!); return; }
+    const p = t.closest<HTMLElement>('[data-preview]');
+    if (p) { preview(p.dataset.preview!); return; }
+    const dl = t.closest<HTMLElement>('[data-download]');
+    if (dl) downloadDocument(dl.dataset.download!, dl.dataset.format as 'md' | 'docx');
   });
   $('systemList').addEventListener('click', e => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-select]');
@@ -252,6 +301,16 @@ function wire() {
     a.click();
     URL.revokeObjectURL(a.href);
   });
+  const inventory = () => ws.systems.map(x => {
+    const answers = mergedAnswers(ws, x.id);
+    return { answers, result: plan(answers, { today: TODAY, waves }).result };
+  });
+  $('exportCsv').addEventListener('click', () => download(`cited-ai-inventory-${TODAY}.csv`, '\uFEFF' + inventoryCsv(inventory()), 'text/csv'));
+  $('exportInvMd').addEventListener('click', () => download(`cited-ai-inventory-${TODAY}.md`, inventoryMarkdown(inventory(), fmt(TODAY)), 'text/markdown'));
+  const docDlg = $<HTMLDialogElement>('docDialog');
+  $('docClose').addEventListener('click', () => docDlg.close());
+  $('docMd').addEventListener('click', () => downloadDocument(previewId, 'md'));
+  $('docDocx').addEventListener('click', () => downloadDocument(previewId, 'docx'));
   const dlg = $<HTMLDialogElement>('importDialog');
   $('openImport').addEventListener('click', () => { $('importError').textContent = ''; $<HTMLTextAreaElement>('importText').value = ''; dlg.showModal(); });
   $<HTMLInputElement>('importFile').addEventListener('change', async e => {

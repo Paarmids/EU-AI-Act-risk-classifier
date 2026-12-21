@@ -101,7 +101,28 @@ const visible = page => page.$$eval('#stage-classify .q', qs => qs.length);
   assert.equal((await page.textContent('#result .tier')).trim(), 'Prohibited practice');
   assert.deepEqual((await page.$$eval('#result ul.docs strong', s => s.map(x => x.textContent))).sort(), ['AI inventory (register of systems)', 'Classification report with reasoning']);
 
+  // 8. Documents: preview, Markdown and Word downloads, inventory export.
   await page.selectOption('#examples', { label: 'Bank credit scoring' });
+  await page.waitForFunction(() => document.querySelector('#sysTitle').textContent === 'Retail credit scoring model');
+  const fria = '#result ul.docs li:has-text("Fundamental rights impact assessment") ';
+  await page.click(fria + '[data-preview]');
+  await page.waitForSelector('#docDialog[open]');
+  assert.equal(await page.textContent('#docBody h1'), 'Fundamental rights impact assessment');
+  assert.ok(await page.$('#docBody mark.missing'), 'missing answers are marked');
+  assert.match(await page.textContent('#docBody'), /Art\. 27\(3\)/);
+  assert.match(await page.textContent('#docMissing'), /still missing/);
+  await page.screenshot({ path: process.env.DOCSHOT || path.join(require('node:os').tmpdir(), 'cited-document.png') });
+  const [docx] = await Promise.all([page.waitForEvent('download'), page.click('#docDocx')]);
+  assert.match(docx.suggestedFilename(), /^retail-credit-scoring-model-fria-\d{4}-\d{2}-\d{2}\.docx$/);
+  const bytes = fs.readFileSync(await docx.path());
+  assert.equal(bytes.subarray(0, 2).toString(), 'PK');
+  await page.click('#docClose');
+  const [md] = await Promise.all([page.waitForEvent('download'), page.click(fria + '[data-download][data-format="md"]')]);
+  assert.match(fs.readFileSync(await md.path(), 'utf8'), /^# Fundamental rights impact assessment/);
+  const [csv] = await Promise.all([page.waitForEvent('download'), page.click('#exportCsv')]);
+  const csvText = fs.readFileSync(await csv.path(), 'utf8');
+  assert.equal(csvText.trim().split('\r\n').length, 1 + await page.$$eval('#systemList li', l => l.length));
+
   await page.screenshot({ path: process.env.SHOT || path.join(require('node:os').tmpdir(), 'cited-workspace.png'), fullPage: false });
 
   assert.deepEqual(errors, []);

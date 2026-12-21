@@ -1,0 +1,16 @@
+{
+  "name": "@cited/docgen",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Document templates and renderer: Markdown, HTML preview, DOCX and inventory CSV, with every citation checked against rules.yaml",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./templates.json": "./generated/templates.json"
+  },
+  "scripts": {
+    "build": "node src/build.ts",
+    "test": "vitest run"
+  }
+}

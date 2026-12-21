@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cited workspace (beta): EU AI Act inventory and documents</title>
 <meta name="description" content="Keep an inventory of your AI systems, classify each under the EU AI Act, and see which compliance documents apply and what is still missing. Everything stays in your browser.">
-  <script type="module" crossorigin src="./assets/index-BUB_koJ8.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Bk4_WIbG.css">
+  <script type="module" crossorigin src="./assets/index-OC-xS9tj.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DKcQJcsC.css">
 </head>
 <body>
 <header class="top">
@@ -27,6 +27,7 @@
       <select id="examples"><option value="">Start from an example…</option></select>
       <button type="button" id="openImport">Import classifier JSON</button>
       <button type="button" id="exportWs">Export workspace</button>
+      <div class="pair"><span>AI inventory:</span> <button type="button" id="exportCsv" class="link">CSV</button> <button type="button" id="exportInvMd" class="link">Markdown</button></div>
     </div>
     <p id="status" role="status" aria-live="polite"></p>
   </aside>
@@ -77,6 +78,19 @@
       <button type="button" id="doImport">Import</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="docDialog" class="docDialog" aria-labelledby="docTitle">
+  <div class="docHead">
+    <h2 id="docTitle"></h2>
+    <div class="dialogActions">
+      <button type="button" id="docMd">Download Markdown</button>
+      <button type="button" id="docDocx">Download Word</button>
+      <button type="button" id="docClose">Close</button>
+    </div>
+  </div>
+  <p id="docMissing" class="assume"></p>
+  <article id="docBody" class="docBody"></article>
 </dialog>
 
 </body>

@@ -21,9 +21,14 @@ export interface Rules {
   annex_iii: (RuleEntry & { area: string })[];
   art63: RuleEntry[];
   transparency: (RuleEntry & { role: 'provider' | 'deployer'; duty: string; detail: string })[];
+  /** Every reference a generated document may cite. */
+  articles: Article[];
 }
 
-export const TABLES = ['prohibited', 'annex_iii', 'art63', 'transparency'] as const;
+export interface Article { id: string; ref: string; title: string; source: string }
+
+export { TABLES, atomicRefs, knownRefs } from './refs.ts';
+import { TABLES } from './refs.ts';
 
 export function readRules(path = RULES_YAML): unknown {
   return parse(readFileSync(path, 'utf8'));
@@ -49,6 +54,11 @@ export function checkRules(data: unknown): string[] {
       if (e.source === 'omnibus' && e.effective_from !== r.dates.new_bans && t === 'prohibited') errors.push(`${t}.${e.id}: Omnibus bans apply from new_bans`);
     }
   }
+  const aIds = r.articles.map(a => a.id);
+  aIds.filter((id, i) => aIds.indexOf(id) !== i).forEach(id => errors.push(`articles: duplicate id "${id}"`));
+  const aRefs = r.articles.map(a => a.ref);
+  aRefs.filter((ref, i) => aRefs.indexOf(ref) !== i).forEach(ref => errors.push(`articles: duplicate ref "${ref}"`));
+  for (const a of r.articles) if (!r.sources[a.source]) errors.push(`articles.${a.id}: unknown source "${a.source}"`);
   return errors;
 }
 
@@ -67,7 +77,7 @@ function main() {
   mkdirSync(dirname(RULES_JSON), { recursive: true });
   writeFileSync(RULES_JSON, renderRulesJson(data as Rules));
   const r = data as Rules;
-  console.log(`Rules ${r.rules_version} (law reviewed ${r.law_reviewed}): ${TABLES.map(t => `${r[t].length} ${t}`).join(', ')}. Wrote generated/rules.json`);
+  console.log(`Rules ${r.rules_version} (law reviewed ${r.law_reviewed}): ${TABLES.map(t => `${r[t].length} ${t}`).join(', ')}, ${r.articles.length} articles. Wrote generated/rules.json`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();

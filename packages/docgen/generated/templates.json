@@ -1,0 +1,563 @@
+{
+  "templates": [
+    {
+      "id": "classification_report",
+      "title": "Classification report with reasoning",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": true,
+      "sections": [
+        {
+          "id": "summary",
+          "kind": "field",
+          "body": "## Result\n\nBased on the answers recorded for {{field sys.name}}, the system is classified as **{{tier_name}}** under the AI Act.\n\n{{#if result.tier = high_risk}}\nIt is high-risk as {{route}}{{#if result.high_risk_route = annex_iii}} ({{cite art_6_2}}, {{cite annex_iii}}){{else}} ({{cite art_6_1}}, {{cite annex_i}}){{/if}}.\n{{/if}}\n{{#if result.art63_exempt}}\nThe provider relies on the derogation for {{cite annex_iii}} systems that pose no significant risk ({{cite art_6_3}}). That assessment must be documented ({{cite art_6_4}}).\n{{/if}}\n{{#if result.tier = prohibited}}\nA prohibited practice cannot be placed on the market, put into service or used in the EU ({{cite art_5}}). This report records why; no other documents are produced for it.\n{{/if}}\n\nRole of the organisation for this system: {{field org.roles}}.\n\n{{#if not answers.sys.description is_empty}}\nWhat the system does: {{field sys.description}}\n{{/if}}\n"
+        },
+        {
+          "id": "reasoning",
+          "kind": "field",
+          "body": "## Why\n\n{{reasons}}\n\n{{#if not answers.hr.annex_iii is_empty}}\n### {{cite annex_iii}} use cases selected\n\n{{bullets hr.annex_iii}}\n{{/if}}\n"
+        },
+        {
+          "id": "art63",
+          "kind": "field",
+          "body": "{{#if result.art63_exempt}}\n### Conditions relied on for the derogation\n\n{{bullets hr.art63_conditions}}\n\nWhy the system poses no significant risk of harm: {{field hr.significant_risk_reasoning}}\n{{/if}}\n"
+        },
+        {
+          "id": "obligations",
+          "kind": "field",
+          "body": "## Obligations\n\n{{obligations}}\n\n## Notes\n\n{{notes}}\n"
+        },
+        {
+          "id": "method",
+          "kind": "fixed",
+          "body": "## How this was decided\n\nThe classification was made by a fixed set of rules applied to the answers above, not by a language model. The rules follow the AI Act as amended by the Digital Omnibus, reviewed on {{law_reviewed}} (rules version {{rules_version}}). Dates in the obligations table are the dates from which each duty applies.\n\nThe result is only as good as the answers. Re-run the classification when the system, its intended purpose or the way it is used changes, and keep earlier versions of this report as a record.\n"
+        }
+      ]
+    },
+    {
+      "id": "ai_inventory",
+      "title": "AI inventory (register of systems)",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": true,
+      "sections": [
+        {
+          "id": "entry",
+          "kind": "field",
+          "body": "## Inventory entry\n\n| Item | Answer |\n| --- | --- |\n| System | {{field sys.name}} |\n| Accountable owner | {{field sys.owner}} |\n| Intended purpose | {{field sys.intended_purpose}} |\n| Built, bought or used as a service | {{field sys.sourcing}} |\n| Lifecycle stage | {{field sys.lifecycle_stage}} |\n| Role | {{field org.roles}} |\n| Risk tier | {{tier_name}} |\n"
+        },
+        {
+          "id": "details",
+          "kind": "field",
+          "body": "## Details\n\n| Item | Answer |\n| --- | --- |\n{{#if not answers.sys.description is_empty}}\n| Description | {{field sys.description}} |\n{{/if}}\n{{#if answers.sys.sourcing in [bought, used_as_service]}}\n| Vendor | {{field sys.vendor}} |\n{{/if}}\n{{#if not answers.sys.models is_empty}}\n| Models | {{field sys.models}} |\n{{/if}}\n{{#if not answers.sys.datasets is_empty}}\n| Datasets | {{field sys.datasets}} |\n{{/if}}\n{{#if not answers.sys.markets is_empty}}\n| Markets | {{field sys.markets}} |\n{{/if}}\n{{#if not answers.sys.product is_empty}}\n| Product | {{field sys.product}} |\n{{/if}}\n\n{{#if not answers.sys.agents is_empty}}\n### AI agents\n\n{{table sys.agents}}\n{{/if}}\n"
+        },
+        {
+          "id": "obligations",
+          "kind": "field",
+          "body": "## Obligations\n\n{{obligations}}\n"
+        },
+        {
+          "id": "practice",
+          "kind": "fixed",
+          "body": "## Keeping the inventory\n\nAn inventory of AI systems is good practice under ISO/IEC 42001 rather than a duty in the AI Act itself, but it is the basis for every classification and document the AI Act requires. Review each entry when a system changes stage, purpose or vendor, and at least once a year.\n"
+        }
+      ]
+    },
+    {
+      "id": "art6_4_assessment",
+      "title": "Art. 6(4) not-high-risk assessment",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": false,
+      "sections": [
+        {
+          "id": "purpose",
+          "kind": "fixed",
+          "body": "## Purpose\n\nA system listed in {{cite annex_iii}} is not high-risk if it does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons, including by not materially influencing the outcome of decision making ({{cite art_6_3}}). A provider that relies on this must document its assessment before the system is placed on the market or put into service, and give the documentation to national competent authorities on request ({{cite art_6_4}}). The system must also be registered ({{cite art_49_2}}).\n\nThis record is that documentation.\n"
+        },
+        {
+          "id": "system",
+          "kind": "field",
+          "body": "## The system\n\n| Item | Answer |\n| --- | --- |\n| System | {{field sys.name}} |\n| Intended purpose | {{field sys.intended_purpose}} |\n"
+        },
+        {
+          "id": "use_case",
+          "kind": "field",
+          "body": "## {{cite annex_iii}} use case\n\nThe system falls within these use cases in {{cite annex_iii}}:\n\n{{bullets hr.annex_iii}}\n"
+        },
+        {
+          "id": "conditions",
+          "kind": "field",
+          "body": "## Conditions met\n\nThe derogation needs at least one of these conditions. The provider relies on:\n\n{{bullets hr.art63_conditions}}\n"
+        },
+        {
+          "id": "profiling",
+          "kind": "field",
+          "body": "## Profiling\n\nProfiles natural persons: {{field hr.profiling}}\n\n{{#if answers.hr.profiling}}\n**The derogation is not available.** An {{cite annex_iii}} system that performs profiling of natural persons is always high-risk ({{cite art_6_3}}, last subparagraph). Treat the system as high-risk instead.\n{{else}}\nThe system does not perform profiling of natural persons, so the profiling exclusion does not apply.\n{{/if}}\n"
+        },
+        {
+          "id": "reasoning",
+          "kind": "field",
+          "body": "## Why there is no significant risk of harm\n\n{{field hr.significant_risk_reasoning}}\n"
+        },
+        {
+          "id": "conclusion",
+          "kind": "drafted",
+          "body": "## Conclusion\n\nOn the basis of the conditions and reasons above, the provider concludes that {{field sys.name}} does not pose a significant risk of harm to the health, safety or fundamental rights of natural persons and does not materially influence the outcome of decision making. It is therefore not high-risk.\n\nThe provider will review this assessment if the intended purpose, the way the system is used or the conditions relied on change.\n"
+        },
+        {
+          "id": "consequences",
+          "kind": "fixed",
+          "body": "## What follows\n\n- Register the system in the EU database before placing it on the market or putting it into service ({{cite art_49_2}}).\n- Keep this record and give it to the authorities on request ({{cite art_6_4}}).\n- A market surveillance authority may evaluate the classification. If it finds the system is high-risk, the provider must bring it into compliance and may be fined if it misclassified the system to avoid the high-risk requirements ({{cite art_80}}).\n"
+        },
+        {
+          "id": "signoff",
+          "kind": "fixed",
+          "body": "## Sign-off\n\n| Assessed by | Role | Date | Signature |\n| --- | --- | --- | --- |\n|   |   |   |   |\n"
+        }
+      ]
+    },
+    {
+      "id": "registration_simplified",
+      "title": "Simplified EU database registration of an Art. 6(3) system",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": false,
+      "sections": [
+        {
+          "id": "purpose",
+          "kind": "fixed",
+          "body": "## Purpose\n\nA provider that has concluded an {{cite annex_iii}} system is not high-risk ({{cite art_6_3}}) registers itself and the system in the EU database before placing it on the market or putting it into service ({{cite art_49_2}}). This sheet collects the information the registration asks for ({{cite annex_viii}}, Section B), so it can be entered in the database in one sitting.\n"
+        },
+        {
+          "id": "provider",
+          "kind": "field",
+          "body": "## Provider\n\n| Item | Answer |\n| --- | --- |\n| Name of the provider | {{field org.name}} |\n| Country of establishment | {{field org.country}} |\n| Address and contact details | |\n| Person submitting the information | |\n| Authorised representative, if any | |\n"
+        },
+        {
+          "id": "system",
+          "kind": "field",
+          "body": "## System\n\n| Item | Answer |\n| --- | --- |\n| Trade name, and any other reference that identifies the system | {{field sys.name}} |\n| Intended purpose | {{field sys.intended_purpose}} |\n| Member States where it is placed on the market, put into service or made available | {{field sys.markets}} |\n| Status (on the market, in service, or no longer) | |\n"
+        },
+        {
+          "id": "grounds",
+          "kind": "field",
+          "body": "## Grounds for not being high-risk\n\n{{cite annex_iii}} use case:\n\n{{bullets hr.annex_iii}}\n\nConditions relied on ({{cite art_6_3}}):\n\n{{bullets hr.art63_conditions}}\n"
+        },
+        {
+          "id": "summary",
+          "kind": "drafted",
+          "body": "## Short summary of the grounds\n\n{{field sys.name}} is used for {{field sys.intended_purpose}} It meets the conditions listed above and does not materially influence the outcome of decision making. The full assessment is documented separately ({{cite art_6_4}}).\n"
+        }
+      ]
+    },
+    {
+      "id": "notice_chatbot",
+      "title": "Chatbot disclosure notice",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": false,
+      "sections": [
+        {
+          "id": "duty",
+          "kind": "fixed",
+          "body": "## The duty\n\nA provider must design and develop an AI system that interacts directly with natural persons so that those persons are told they are interacting with an AI system, unless this is obvious to a reasonably well-informed, observant and circumspect person in the circumstances and context of use ({{cite art_50}}(1)). The information must be given in a clear and distinguishable way at the latest at the first interaction, and must meet the applicable accessibility requirements ({{cite art_50_5}}).\n"
+        },
+        {
+          "id": "notice",
+          "kind": "field",
+          "body": "## Notice text\n\nUse one of these at the start of every conversation, before or with the first reply.\n\n**Short (chat window header or first message):**\n\nYou are chatting with {{field sys.name}}, an AI assistant from {{field org.name}}. It is not a person.\n\n**Longer (first message or help page):**\n\n{{field sys.name}} is an AI system, not a human. It answers automatically from the information {{field org.name}} has given it, and it can make mistakes. Ask to speak to a member of our team at any time.\n\n**Voice:**\n\nHello, this is {{field sys.name}}, an automated AI assistant from {{field org.name}}.\n"
+        },
+        {
+          "id": "placement",
+          "kind": "fixed",
+          "body": "## Where and how to show it\n\n- Show the notice before the person types or speaks, or in the first reply, and keep it visible or easy to find during the conversation.\n- Do not hide it in terms and conditions or behind a link. It must be clear and distinguishable.\n- Make it accessible: readable by screen readers, with enough contrast, and spoken in voice channels.\n- Use the language of the conversation.\n- Where a conversation is handed to a human, say so; where it is handed back to the AI, say that too.\n"
+        },
+        {
+          "id": "exceptions",
+          "kind": "fixed",
+          "body": "## When the notice is not needed\n\n- It is obvious from the circumstances and context that the person is talking to an AI system.\n- The system is authorised by law to detect, prevent, investigate or prosecute criminal offences, with appropriate safeguards, unless it is available for the public to report a criminal offence.\n"
+        },
+        {
+          "id": "record",
+          "kind": "fixed",
+          "body": "## Record\n\n| Channel | Notice used | Shown from (date) | Checked by |\n| --- | --- | --- | --- |\n|   |   |   |   |\n"
+        }
+      ]
+    },
+    {
+      "id": "statement_synthetic_marking",
+      "title": "Synthetic content marking statement",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": false,
+      "sections": [
+        {
+          "id": "duty",
+          "kind": "fixed",
+          "body": "## The duty\n\nA provider of an AI system that generates synthetic audio, image, video or text must ensure the outputs are marked in a machine-readable format and detectable as artificially generated or manipulated. The technical solutions must be effective, interoperable, robust and reliable as far as technically feasible, taking into account the type of content, the costs of implementation and the generally acknowledged state of the art ({{cite art_50}}(2)).\n"
+        },
+        {
+          "id": "scope",
+          "kind": "field",
+          "body": "## System covered\n\n| Item | Answer |\n| --- | --- |\n| System | {{field sys.name}} |\n| What it generates | {{field sys.description}} |\n"
+        },
+        {
+          "id": "techniques",
+          "kind": "drafted",
+          "body": "## How outputs are marked\n\n| Technique | Used | Output types | Notes |\n| --- | --- | --- | --- |\n| Invisible watermark embedded in the content | | | |\n| Provenance metadata (for example content credentials) | | | |\n| Cryptographic signature or fingerprint | | | |\n| Logging of generated outputs for later detection | | | |\n| Detection tool or interface offered to others | | | |\n\nTesting: describe how robustness was tested (compression, cropping, re-encoding, paraphrasing) and the results.\n"
+        },
+        {
+          "id": "exceptions",
+          "kind": "fixed",
+          "body": "## Outputs that need no marking\n\n- The system performs an assistive function for standard editing.\n- The system does not substantially alter the input data provided by the deployer, or its meaning.\n- Use authorised by law to detect, prevent, investigate or prosecute criminal offences.\n\nRecord which of these, if any, apply to which features of the system.\n"
+        },
+        {
+          "id": "statement",
+          "kind": "drafted",
+          "body": "## Statement\n\nOutputs of {{field sys.name}} are marked in a machine-readable format so that they can be detected as artificially generated or manipulated. The techniques used, the output types they cover and their known limits are listed above. The provider reviews these measures as the state of the art and the Commission's code of practice on marking and labelling develop.\n"
+        }
+      ]
+    },
+    {
+      "id": "notice_emotion_biometric",
+      "title": "Emotion recognition or biometric categorisation notice",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": false,
+      "sections": [
+        {
+          "id": "duty",
+          "kind": "fixed",
+          "body": "## The duty\n\nA deployer of an emotion recognition system or a biometric categorisation system must inform the natural persons exposed to it of its operation, and process their personal data in line with data protection law ({{cite art_50}}(3)). The information must be clear and distinguishable and given at the latest at the time of first exposure ({{cite art_50_5}}).\n\nEmotion recognition in the workplace or in education institutions is prohibited except for medical or safety reasons, and so is biometric categorisation that infers sensitive characteristics such as race, political opinions or sexual orientation ({{cite art_5}}). Check that this system falls outside those bans before using this notice.\n"
+        },
+        {
+          "id": "notice",
+          "kind": "field",
+          "body": "## Notice text\n\n**Notice: {{field sys.name}} is in operation.**\n\n{{field org.name}} uses an AI system that analyses [faces / voices / body movements] to [infer emotions or intentions / sort people into categories]. It works [where and when]. It is used for [purpose].\n\nYour personal data are processed on this legal basis: {{field priv.legal_basis}}. Data processed: {{field priv.personal_data}}.\n\nFor more about how your data are used, and your rights to access, object and complain, see [link to privacy notice] or contact [contact details].\n"
+        },
+        {
+          "id": "data",
+          "kind": "field",
+          "body": "## Data protection\n\nThe notice above does not replace the information that data protection law requires ({{cite gdpr_art_13}}, {{cite gdpr_art_14}}). Biometric data used to identify a person, and data revealing sensitive characteristics, are special-category data ({{cite gdpr_art_9}}).\n\n{{#if answers.priv.personal_data includes special_category}}\nSpecial-category data are processed. Record the condition relied on to lift the ban on processing them, and check whether a data protection impact assessment is required ({{cite gdpr_art_35}}).\n{{/if}}\n"
+        },
+        {
+          "id": "placement",
+          "kind": "fixed",
+          "body": "## Where and how to show it\n\n- At the entrance to the area where the system operates, or on screen before it starts.\n- Before the person is exposed, not after.\n- In plain language, accessible, and in the languages of the people exposed.\n"
+        },
+        {
+          "id": "exceptions",
+          "kind": "fixed",
+          "body": "## When the notice is not needed\n\nBiometric categorisation and emotion recognition systems permitted by law to detect, prevent or investigate criminal offences, with appropriate safeguards and in line with Union law.\n"
+        }
+      ]
+    },
+    {
+      "id": "disclosure_deepfake_text",
+      "title": "Deepfake and public-interest text disclosure",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": false,
+      "sections": [
+        {
+          "id": "duty",
+          "kind": "fixed",
+          "body": "## The duty\n\nA deployer of an AI system that generates or manipulates image, audio or video content constituting a deep fake must disclose that the content has been artificially generated or manipulated. A deployer of an AI system that generates or manipulates text published to inform the public on matters of public interest must disclose that the text has been artificially generated or manipulated ({{cite art_50}}(4)). The disclosure must be clear and distinguishable and made at the latest at the time of first exposure ({{cite art_50_5}}).\n"
+        },
+        {
+          "id": "deepfake",
+          "kind": "field",
+          "body": "{{#if answers.tr.triggers includes deepfake}}\n## Deep fakes: disclosure text\n\n**Label on or next to the content:**\n\nThis [image / video / audio] was generated or altered with AI by {{field org.name}}.\n\n**Credit line or description:**\n\nMade with {{field sys.name}}, an AI system. The people, events or speech shown did not happen as depicted.\n\nFor evidently artistic, creative, satirical, fictional or similar work, the duty is limited to disclosing the existence of generated or manipulated content in a way that does not hamper the display or enjoyment of the work, for example in the credits.\n{{/if}}\n"
+        },
+        {
+          "id": "text",
+          "kind": "field",
+          "body": "{{#if answers.tr.triggers includes public_interest_text}}\n## Public-interest text: disclosure text\n\n**Byline or note at the top:**\n\nThis text was generated with AI ({{field sys.name}}) and published by {{field org.name}}.\n\nNo disclosure is needed where the text has undergone human review or editorial control and a natural or legal person holds editorial responsibility for its publication. If that is relied on, record who reviewed it and who is responsible.\n{{/if}}\n"
+        },
+        {
+          "id": "general",
+          "kind": "field",
+          "body": "{{#if not answers.tr.triggers includes_any [deepfake, public_interest_text]}}\n## Disclosure text\n\nContent generated or altered with AI by {{field org.name}} using {{field sys.name}}.\n{{/if}}\n"
+        },
+        {
+          "id": "record",
+          "kind": "fixed",
+          "body": "## Record\n\n| Content | Disclosure used | Published (date) | Editorial review by | Editorial responsibility |\n| --- | --- | --- | --- | --- |\n|   |   |   |   |   |\n"
+        }
+      ]
+    },
+    {
+      "id": "ai_literacy_plan",
+      "title": "AI literacy plan and training record",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": false,
+      "sections": [
+        {
+          "id": "duty",
+          "kind": "fixed",
+          "body": "## The duty\n\nProviders and deployers take measures to support a sufficient level of AI literacy among their staff and other persons dealing with the operation and use of AI systems on their behalf. The measures take into account those persons' technical knowledge, experience, education and training, the context the systems are used in, and the persons or groups the systems are used on ({{cite art_4}}). As revised by the Digital Omnibus, this is a duty to take appropriate organisational measures, not a guaranteed level for each person.\n"
+        },
+        {
+          "id": "scope",
+          "kind": "field",
+          "body": "## Scope\n\n| Item | Answer |\n| --- | --- |\n| Organisation | {{field org.name}} |\n| System | {{field sys.name}} |\n"
+        },
+        {
+          "id": "staff",
+          "kind": "field",
+          "body": "## People who operate or use the system\n\n{{table lit.roles}}\n"
+        },
+        {
+          "id": "programme",
+          "kind": "drafted",
+          "body": "## Training programme\n\nEach person above receives training suited to their role and technical level. The programme covers:\n\n- What {{field sys.name}} does and does not do, and its intended purpose.\n- Its known limits and typical errors, and how to recognise them.\n- When and how to check, correct or override its output, and who to escalate to.\n- Risks to the people the system is used on, including bias and discrimination.\n- Data protection and confidentiality when using the system.\n- How to report incidents, malfunctions and complaints.\n\nDelivery: [e-learning / workshop / on-the-job]. Owner: [name]. Refresher: [every 12 months, and when the system changes].\n"
+        },
+        {
+          "id": "records",
+          "kind": "fixed",
+          "body": "## Records\n\nKeep a record of who was trained, on what, when, and by whom. The table above serves as the record for this system; add new rows when people join or receive refresher training.\n"
+        },
+        {
+          "id": "review",
+          "kind": "fixed",
+          "body": "## Review\n\nReview this plan at least once a year, and whenever the system, its use or the staff who operate it change.\n\n| Reviewed by | Date | Changes made |\n| --- | --- | --- |\n|   |   |   |\n"
+        }
+      ]
+    },
+    {
+      "id": "fria",
+      "title": "Fundamental rights impact assessment",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": false,
+      "sections": [
+        {
+          "id": "intro",
+          "kind": "fixed",
+          "body": "## About this assessment\n\nBefore deploying a high-risk AI system listed in {{cite annex_iii}}, bodies governed by public law, private entities providing public services, and deployers of systems for creditworthiness assessment or life and health insurance pricing must assess the impact on fundamental rights that its use may produce ({{cite art_27_1}}). The assessment is done before first use and updated when any of its elements change. The results are notified to the market surveillance authority ({{cite art_27_3}}).\n\nThe headings follow the elements the law requires, in the order of the Commission's draft template. Replace this structure with the final Commission template once it is adopted.\n"
+        },
+        {
+          "id": "context",
+          "kind": "field",
+          "body": "## Deployer and system\n\n| Item | Answer |\n| --- | --- |\n| Deployer | {{field org.name}} |\n| System | {{field sys.name}} |\n| Intended purpose (from the provider's instructions for use) | {{field sys.intended_purpose}} |\n"
+        },
+        {
+          "id": "processes",
+          "kind": "field",
+          "body": "## 1. Processes in which the system is used\n\n{{field dep.processes}}\n"
+        },
+        {
+          "id": "period_frequency",
+          "kind": "field",
+          "body": "## 2. Period and frequency of use\n\n{{field dep.period_frequency}}\n"
+        },
+        {
+          "id": "affected_categories",
+          "kind": "field",
+          "body": "## 3. Categories of people likely to be affected\n\n{{bullets people.categories}}\n"
+        },
+        {
+          "id": "risks_of_harm",
+          "kind": "field",
+          "body": "## 4. Specific risks of harm\n\nRisks of harm likely to affect the categories above, taking into account the information the provider gives in its instructions for use ({{cite art_13}}).\n\n{{table risk.items}}\n"
+        },
+        {
+          "id": "human_oversight",
+          "kind": "field",
+          "body": "## 5. Human oversight\n\nWho oversees the system, following the provider's instructions for use ({{cite art_14}}, {{cite art_26_2}}):\n\n{{table ov.who}}\n"
+        },
+        {
+          "id": "measures_if_materialised",
+          "kind": "field",
+          "body": "## 6. Measures if the risks materialise\n\n{{table mit.measures}}\n\nInternal governance and complaint mechanisms: {{field mit.complaints}}\n"
+        },
+        {
+          "id": "dpia",
+          "kind": "field",
+          "body": "{{#if not answers.priv.existing_dpia is_empty}}\n## Relation to the data protection impact assessment\n\nWhere an obligation in this assessment is already met by a data protection impact assessment, this assessment complements it ({{cite art_27_4}}). Existing DPIA: {{field priv.existing_dpia}}\n{{/if}}\n"
+        },
+        {
+          "id": "conclusion",
+          "kind": "drafted",
+          "body": "## Conclusion\n\nHaving assessed the processes, period and frequency of use, the people affected, the risks of harm, the oversight in place and the measures above, {{field org.name}} concludes that the use of {{field sys.name}} [may proceed / may proceed once the measures marked as open are in place / should not proceed].\n"
+        },
+        {
+          "id": "notification",
+          "kind": "fixed",
+          "body": "## Notification and updates\n\n- Notify the market surveillance authority of the results before first use, using the Commission's template ({{cite art_27_3}}).\n- Update the assessment when any element above changes, for example a new process, new categories of people or new risks.\n\n| Approved by | Role | Date |\n| --- | --- | --- |\n|   |   |   |\n"
+        }
+      ]
+    },
+    {
+      "id": "fria_notification",
+      "title": "FRIA notification to the market surveillance authority",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": false,
+      "sections": [
+        {
+          "id": "letter",
+          "kind": "field",
+          "body": "## Notification of a fundamental rights impact assessment\n\nTo: the market surveillance authority of {{field org.country}}\n\nFrom: {{field org.name}}\n\nDate: {{today}}\n\nSubject: Results of the fundamental rights impact assessment for {{field sys.name}}\n\n{{field org.name}} has carried out a fundamental rights impact assessment of the high-risk AI system {{field sys.name}} before putting it into use, as required ({{cite art_27_1}}). We hereby notify you of its results ({{cite art_27_3}}). The completed template is attached.\n"
+        },
+        {
+          "id": "details",
+          "kind": "fixed",
+          "body": "## Details\n\n| Item | Answer |\n| --- | --- |\n| Date the assessment was completed | |\n| Planned date of first use | |\n| Registration number in the EU database, if any | |\n| Contact person | |\n"
+        },
+        {
+          "id": "exemption",
+          "kind": "fixed",
+          "body": "## Exemption\n\nThe duty to notify does not apply where the deployer has been exempted under the derogation from conformity assessment for exceptional reasons of public security or the protection of life and health. If relying on that, state the exemption instead of sending this notification.\n"
+        },
+        {
+          "id": "signoff",
+          "kind": "fixed",
+          "body": "Signed: ____________________\n\nName and role: ____________________\n"
+        }
+      ]
+    },
+    {
+      "id": "dpia_linked",
+      "title": "DPIA linked to the FRIA",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": false,
+      "sections": [
+        {
+          "id": "intro",
+          "kind": "fixed",
+          "body": "## About this assessment\n\nA data protection impact assessment is required where processing is likely to result in a high risk to the rights and freedoms of natural persons ({{cite gdpr_art_35}}). Deployers of high-risk AI systems use the information the provider gives in its instructions for use to carry it out ({{cite art_26_9}}, {{cite art_13}}). Where a fundamental rights impact assessment is also required, it complements this assessment ({{cite art_27_4}}), so the two share their description of risks and measures.\n"
+        },
+        {
+          "id": "processing",
+          "kind": "field",
+          "body": "## 1. Description of the processing\n\n{{field sys.description}}\n\n| Item | Answer |\n| --- | --- |\n| Personal data processed | {{field priv.personal_data}} |\n| Legal basis ({{cite gdpr_art_6}}) | {{field priv.legal_basis}} |\n\n{{#if answers.priv.personal_data includes_any [special_category, criminal]}}\nSpecial-category or criminal offence data are processed. Record the condition relied on ({{cite gdpr_art_9}}) and the authorisation for criminal offence data.\n{{/if}}\n\nPeople whose data are processed:\n\n{{bullets people.categories}}\n"
+        },
+        {
+          "id": "necessity",
+          "kind": "drafted",
+          "body": "## 2. Necessity and proportionality\n\n- Purpose: why the processing is needed and why less intrusive means would not achieve it.\n- Data minimisation: which data are left out, and why the rest are needed.\n- Retention: how long the data and the system's logs are kept.\n- Rights: how people can exercise access, rectification, objection and the right not to be subject to solely automated decisions ({{cite gdpr_art_22}}).\n"
+        },
+        {
+          "id": "risks",
+          "kind": "field",
+          "body": "## 3. Risks to the rights and freedoms of the people concerned\n\n{{table risk.items}}\n"
+        },
+        {
+          "id": "measures",
+          "kind": "field",
+          "body": "## 4. Measures to address the risks\n\n{{table mit.measures}}\n"
+        },
+        {
+          "id": "outcome",
+          "kind": "drafted",
+          "body": "## 5. Outcome\n\nResidual risk after the measures: [low / medium / high]. If a high residual risk remains, consult the supervisory authority before processing ({{cite gdpr_art_36}}).\n\n| DPO advice | Approved by | Date |\n| --- | --- | --- |\n|   |   |   |\n"
+        }
+      ]
+    },
+    {
+      "id": "notice_workers",
+      "title": "Worker information notice",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": false,
+      "sections": [
+        {
+          "id": "duty",
+          "kind": "fixed",
+          "body": "## The duty\n\nBefore putting into service or using a high-risk AI system at the workplace, a deployer who is an employer must inform workers' representatives and the affected workers that they will be subject to the use of the system. The information is given in line with the rules and procedures of Union and national law and practice on informing workers and their representatives ({{cite art_26_7}}). National law or collective agreements may also require consultation or agreement of worker representatives; check those before first use ({{cite gdpr_art_88}}).\n"
+        },
+        {
+          "id": "notice",
+          "kind": "field",
+          "body": "## Notice to staff and their representatives\n\n**Use of an AI system at work: {{field sys.name}}**\n\nFrom [date], {{field org.name}} will use {{field sys.name}}, an AI system, at work. This notice tells you what it does, how it affects you, and who to contact.\n\n**What it is used for:** {{field sys.intended_purpose}}\n\n**Who it affects:** [teams, roles or locations].\n\n**What it does not do:** [for example, it does not take decisions on its own about pay, promotion or dismissal].\n\n**Human oversight:** people with the competence and authority to check and override the system are assigned to it:\n\n{{#each ov.who}}\n- {{item.role}}: {{item.competence}}. Can override: {{item.authority_to_override}}.\n{{else}}\n{{field ov.who}}\n{{/each}}\n\n**Your data:** the personal data used, why, and how long they are kept are described in [privacy notice link].\n\n**Questions and concerns:** contact [name, role, contact details]. Your representatives can also raise questions on your behalf.\n"
+        },
+        {
+          "id": "record",
+          "kind": "fixed",
+          "body": "## Record of information given\n\n| Informed | How | Date | By |\n| --- | --- | --- | --- |\n| Workers' representatives | | | |\n| Affected workers | | | |\n"
+        }
+      ]
+    },
+    {
+      "id": "notice_affected_persons",
+      "title": "Notice to affected persons",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": true,
+      "sections": [
+        {
+          "id": "duty",
+          "kind": "fixed",
+          "body": "## The duty\n\nA deployer of a high-risk AI system listed in {{cite annex_iii}} that makes decisions, or assists in making decisions, about natural persons must inform those persons that they are subject to the use of the system ({{cite art_26_11}}).\n"
+        },
+        {
+          "id": "notice",
+          "kind": "field",
+          "body": "## Notice\n\n**We use an AI system in this process**\n\n{{field org.name}} uses {{field sys.name}}, an AI system, to help with: {{field sys.intended_purpose}}\n\nThe system assists our staff. A person reviews its output and takes the final decision. [Adjust if this is not the case.]\n\n{{#if result.high_risk_route = annex_iii}}\n**Your right to an explanation:** if a decision based on the system's output has legal effects for you, or affects you similarly significantly, and you consider that it harms your health, safety or fundamental rights, you can ask us for a clear and meaningful explanation of the role the system played and the main elements of the decision ({{cite art_86}}). Send your request to [contact details].\n{{/if}}\n\n**Questions and complaints:** {{field mit.complaints}}\n\nYou can also lodge a complaint with the market surveillance authority ({{cite art_85}}) and, about your personal data, with the data protection authority.\n"
+        },
+        {
+          "id": "placement",
+          "kind": "fixed",
+          "body": "## When and where to give it\n\n- Before or at the time the system is used on the person, for example in the application form, the letter inviting them, or on screen.\n- In plain language, in the language of the process, and accessible.\n- Together with the privacy notice, which covers the personal data side ({{cite gdpr_art_13}}, {{cite gdpr_art_14}}).\n"
+        }
+      ]
+    },
+    {
+      "id": "decision_explanation",
+      "title": "Individual decision explanation (response template)",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": false,
+      "sections": [
+        {
+          "id": "duty",
+          "kind": "fixed",
+          "body": "## The duty\n\nA person subject to a decision taken on the basis of the output of a high-risk AI system listed in {{cite annex_iii}} (other than critical infrastructure), which has legal effects or similarly significantly affects them in a way they consider adverse to their health, safety or fundamental rights, has the right to clear and meaningful explanations of the role of the AI system in the decision-making procedure and the main elements of the decision taken ({{cite art_86_1}}). The right applies only where Union law does not already provide it, for example through the data protection rules on automated decisions and access ({{cite gdpr_art_22}}, {{cite gdpr_art_15}}).\n\nUse the letter below to answer a request. Complete every part in square brackets.\n"
+        },
+        {
+          "id": "letter",
+          "kind": "drafted",
+          "body": "## Response to your request for an explanation\n\nDear [name],\n\nThank you for your request of [date] about the decision of [date] on [subject of the decision]. You asked how an AI system was involved in that decision.\n\n**The system we used.** We use {{field sys.name}}. Its purpose is: {{field sys.intended_purpose}}\n\n**The role it played.** [Describe what the system produced in your case, for example a score, a ranking or a recommendation, and how that output was used in the procedure.]\n\n**The main elements of the decision.** [List the main factors that led to the decision, including those taken from the system's output and those assessed by our staff.]\n\n**Human involvement.** The output was reviewed by people assigned to oversee the system:\n\n{{#each ov.who}}\n- {{item.role}}, who can override the system: {{item.authority_to_override}}.\n{{else}}\n{{field ov.who}}\n{{/each}}\n\n**What you can do.** You can ask us to review the decision by [how and by when]. You can also lodge a complaint with the market surveillance authority ({{cite art_85}}) and, about your personal data, with the data protection authority.\n\nYours sincerely,\n\n[name, role]\n"
+        },
+        {
+          "id": "log",
+          "kind": "fixed",
+          "body": "## Request log\n\n| Request received | Responded | Handled by | Outcome |\n| --- | --- | --- | --- |\n|   |   |   |   |\n"
+        }
+      ]
+    },
+    {
+      "id": "oversight_record",
+      "title": "Human oversight assignment record",
+      "template_version": "0.1.0",
+      "reviewed_on": null,
+      "uses_result": false,
+      "sections": [
+        {
+          "id": "duty",
+          "kind": "fixed",
+          "body": "## The duty\n\nA deployer of a high-risk AI system uses it in accordance with the provider's instructions for use, and assigns human oversight to natural persons who have the necessary competence, training and authority, as well as the necessary support ({{cite art_26_1}}, {{cite art_26_2}}). The oversight measures follow those the provider built in or identified ({{cite art_14}}).\n"
+        },
+        {
+          "id": "assignment",
+          "kind": "field",
+          "body": "## Oversight assigned for {{field sys.name}}\n\n{{#each ov.who}}\n### {{index}}. {{item.role}}\n\n| Item | Answer |\n| --- | --- |\n| Competence | {{item.competence}} |\n| Authority to override or stop the system | {{item.authority_to_override}} |\n| Training received | {{item.training}} |\n\n{{else}}\n{{field ov.who}}\n{{/each}}\n"
+        },
+        {
+          "id": "tasks",
+          "kind": "fixed",
+          "body": "## What the people assigned do\n\n- Understand the system's capacities and limits, and monitor its operation.\n- Stay aware of the tendency to over-rely on its output.\n- Interpret the output correctly, using the provider's instructions.\n- Decide not to use the output, or override or reverse it, in any particular case.\n- Stop the system, or have it stopped, when needed.\n- Monitor operation and, where there is a risk, inform the provider or distributor and the market surveillance authority, and suspend use ({{cite art_26_5}}).\n- Keep the logs the system generates, where under the deployer's control, for at least six months ({{cite art_26_6}}).\n"
+        },
+        {
+          "id": "signoff",
+          "kind": "fixed",
+          "body": "## Sign-off\n\n| Assigned by | Date | Next review |\n| --- | --- | --- |\n|   |   |   |\n"
+        }
+      ]
+    }
+  ]
+}

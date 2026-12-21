@@ -169,8 +169,8 @@ Each phase is one `/ce:work` session ending in green tests and a `/ce:review`. W
   - Not in this phase: a link from the quick classifier to the workspace (the free page is unchanged), and running the browser check in CI.
 
 ### Phase 4: Document engine and Wave A templates (weeks 6-8)
-- [ ] `packages/docgen`: template format, renderer, DOCX export, citation injector reading `rules.yaml`.
-- [ ] Templates, ordered by the interview results; default order:
+- [x] `packages/docgen`: template format, renderer, DOCX export, citation injector reading `rules.yaml`.
+- [x] Templates, ordered by the interview results; default order:
   1. classification_report
   2. art6_4_assessment + registration_simplified
   3. notice_chatbot, statement_synthetic_marking, notice_emotion_biometric, disclosure_deepfake_text
@@ -178,8 +178,19 @@ Each phase is one `/ce:work` session ending in green tests and a `/ce:review`. W
   5. fria (Commission draft structure) + fria_notification + dpia_linked (shared inputs)
   6. notice_workers, notice_affected_persons, decision_explanation, oversight_record
   7. ai_inventory export (CSV + Markdown)
-- [ ] Every `fixed` section reviewed by you and stored with `reviewed_on`.
+- [ ] Every `fixed` section reviewed by you and stored with `reviewed_on`. (Open: all 16 templates have `reviewed_on: null` and say so at the top of each document.)
 - Success: all 16 Wave A documents render for the presets; a test fails if any rendered article reference is absent from `rules.yaml`.
+- Done 2026-12-21: all 16 render for a blank system, the six examples and a fully answered fixture (128 renders in the tests), with no reference outside `rules.yaml`; the fully answered fixture renders with nothing missing. A test feeds an invented "Art. 999" obligation through and checks it is caught. The browser run previews the FRIA, downloads it as Word and Markdown, and exports the inventory CSV.
+- Decisions made in Phase 4:
+  - `rules.yaml` gains an `articles:` registry (90 entries, AI Act and GDPR, each with title and source). Templates cite by id (`{{cite art_27}}`); typing "Art. 27" in fixed text fails the build. "Known" means in the registry or a table ref; composite refs such as "Art. 43, 47, 48" are split into single references before checking.
+  - References inside users' own answers (for example "Art. 21 Charter" in a risk description) are not checked or listed as sources.
+  - Template syntax is a small fixed tag set (field, cite, table, bullets, engine result, `#if` with the catalog expression language, `#each` over list inputs), compiled to `packages/docgen/generated/templates.json` like the other generated files. No general template engine, so templates cannot run code.
+  - Checks at build: fields must be the document's catalog inputs; every required input must be shown, not only tested in a condition (classifier inputs are exempt where the template reads the engine result); FRIA sections follow the catalog `structure` in order.
+  - Drafted sections are written as fill-in text with square-bracket choices for now and labelled "Draft for review"; Phase 5 replaces them with LLM drafts.
+  - Word export uses the `docx` package, loaded only when a Word file is requested (a separate 301 KB chunk); the main workspace bundle is 132 KB.
+  - The inventory CSV prefixes cells that a spreadsheet would run as formulas.
+  - `registration_simplified` follows the engine, which keeps the Art. 49(2) duty under the Omnibus. Check this when reviewing the template.
+  - The quick classifier's inlined bundle grew from 36.8 KB to 50.7 KB because the article registry is part of the rules it inlines.
 
 ### Phase 5: LLM pre-fill and section drafting (weeks 9-10)
 - [ ] `packages/extract` (FastAPI) with Pydantic models generated from the Phase 1 schemas.

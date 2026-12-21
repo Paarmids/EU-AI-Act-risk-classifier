@@ -10,7 +10,7 @@
   ],
   "scripts": {
     "test": "npm test --workspaces",
-    "build": "npm run build -w packages/rules && npm run build -w packages/catalog && npm run build -w packages/classic && npm run build -w packages/web",
+    "build": "npm run build -w packages/rules && npm run build -w packages/catalog && npm run build -w packages/docgen && npm run build -w packages/classic && npm run build -w packages/web",
     "typecheck": "tsc --noEmit",
     "e2e": "npm run e2e -w packages/web"
   },
@@ -20,7 +20,9 @@
   "devDependencies": {
     "@types/node": "^22.20.8",
     "ajv": "^8.20.0",
+    "docx": "^9.19.0",
     "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2",

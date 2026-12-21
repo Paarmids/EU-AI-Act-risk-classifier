@@ -1,6 +1,6 @@
 // Human-readable text for option ids. Options that come from rules.yaml use the rule's
 // own label and article; the rest are written out here or derived from the id.
-import { RULES } from '../../../engine/src/engine.ts';
+import { RULES } from '../../engine/src/engine.ts';
 
 const RULE_TABLES: Record<string, { id: string; label: string; ref: string }[]> = {
   'rules.annex_iii': RULES.annex_iii,
@@ -57,3 +57,6 @@ export const COUNTRIES = [
   'Greece', 'Hungary', 'Iceland', 'Ireland', 'Italy', 'Latvia', 'Liechtenstein', 'Lithuania', 'Luxembourg', 'Malta',
   'Netherlands', 'Norway', 'Poland', 'Portugal', 'Romania', 'Slovakia', 'Slovenia', 'Spain', 'Sweden',
 ];
+
+/** Text for a value of an option-typed field inside a list row (enums: low, medium, high). */
+export const enumText = (v: string) => WORDS[v] ?? humanize(v);

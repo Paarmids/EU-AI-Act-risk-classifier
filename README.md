@@ -4,7 +4,7 @@ A screening tool that classifies an AI system under the EU AI Act and lists the 
 
 **Live demo:** https://paarmids.github.io/EU-AI-Act-risk-classifier/ (quick classifier)
 
-**Workspace (beta):** https://paarmids.github.io/EU-AI-Act-risk-classifier/app/ (inventory of systems, generated questionnaire, document completeness)
+**Workspace (beta):** https://paarmids.github.io/EU-AI-Act-risk-classifier/app/ (inventory of systems, generated questionnaire, document completeness, and 16 generated documents)
 
 ![Screenshot](docs/screenshot.png)
 
@@ -57,6 +57,7 @@ The page (`packages/classic/index.src.html`) is plain HTML, CSS and JavaScript w
 | `packages/rules` | `rules.yaml`, its schema and checks |
 | `packages/catalog` | The input and document catalogs: schemas, loader, expression language, generated types |
 | `packages/engine` | `classify`, document applicability and completeness, and the adapter for v1 answers |
+| `packages/docgen` | Document templates and the renderer: Markdown, HTML preview, Word, and the inventory as CSV |
 | `packages/classic` | The free single-page classifier |
 | `packages/web` | The workspace (beta), built into `app/` |
 
@@ -70,8 +71,15 @@ Legal modelling decisions are recorded in `docs/solutions/legal-modelling/`.
 - A question only appears when the classification or an applicable document needs it, and follow-up questions only once the question they depend on is answered. The customer service chatbot example needs 15 questions before its first result.
 - Each applicable document shows a completeness meter, with links to the questions still missing.
 - JSON exports from the quick classifier can be imported as systems, and the whole workspace can be exported as a file.
+- Each document with a template can be previewed and downloaded as Markdown or Word. Unanswered inputs appear in the text as **[Missing: ...]**, so a document is usable as a checklist before it is complete. The inventory of all systems exports as CSV or Markdown.
 
-Document templates and drafting come in later phases.
+### Documents
+
+The 16 deployer and SME documents (Wave A) are generated: the classification report, the Art. 6(4) assessment and simplified registration sheet, the four Art. 50 notices, the AI literacy plan, the fundamental rights impact assessment with its notification and the linked DPIA, the worker and affected-person notices, the Art. 86 explanation letter, the human oversight record and the inventory entry.
+
+Templates live in `packages/docgen/templates/` as Markdown with marked sections: **fixed** wording, **field** sections filled from answers, and **drafted** sections that are labelled as drafts to review. Fixed text never types an article number: it cites through a registry of articles in `rules.yaml`, and the build and tests fail if a template or the engine produces a reference that is not in it. Every document lists the articles it cites, with their titles and sources, at the end.
+
+No template has been reviewed by a lawyer yet. Each says so at the top until its `reviewed_on` date is set. Generation uses no language model.
 
 ## Legal coverage
 
@@ -96,7 +104,7 @@ Needs Node 22.18 or later (it runs TypeScript files directly).
 
 ```bash
 npm ci          # dev tooling only; the page itself has no dependencies
-npm test        # 150 tests across the five packages
+npm test        # 333 tests across the six packages
 npm run build   # rules, catalogs, index.html, then app/
 npm run e2e     # drives the built workspace in Chromium (needs Playwright installed)
 open index.html # or serve the folder with any static server
@@ -115,6 +123,8 @@ GitHub Pages serves the `main` branch root. `index.html` is the whole app.
 - `packages/engine/tests/legal-fixes.test.ts`: one group of tests per legal fix.
 - `packages/engine/tests/documents.test.ts`: which documents apply in each example, and how completeness is counted.
 - `packages/catalog` and `packages/rules`: schema checks, including deliberately broken catalogs and rules that must be rejected.
+- `packages/docgen/test`: every Wave A document rendered for a blank system, each example and a fully answered system; no reference outside `rules.yaml`; nothing missing when everything is answered; escaping of user text; the Word file's contents; the inventory CSV (including formula injection); and templates that must be rejected.
+- `packages/engine/tests/citations.test.ts`: every reference the engine can emit is in `rules.yaml`.
 - `packages/web/test`: which questions the workspace asks and when, organisation answers shared across systems, importing classifier exports, storage.
 - `packages/web/e2e/run.cjs`: a browser run of the built workspace (`npm run e2e`), not part of CI.
 
@@ -126,7 +136,8 @@ This is a screening aid, not legal advice. It does not cover the duties of impor
 
 - Importer and distributor duties (Art. 23-24)
 - Link each obligation to the relevant Commission guidelines and harmonised standards as they are published
-- Optional LLM step to pre-fill answers from a free-text system description, with the rules engine still making the decision
+- Optional LLM step to pre-fill answers from a free-text system description and draft the sections marked as drafts, with the rules engine still making the decision
+- Provider documents for high-risk systems (technical documentation, instructions for use, risk management, quality management)
 
 ## Author
 

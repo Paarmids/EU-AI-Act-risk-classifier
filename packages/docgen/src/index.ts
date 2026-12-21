@@ -1,0 +1,25 @@
+import templatesJson from '../generated/templates.json' with { type: 'json' };
+import type { Answers } from '../../catalog/src/generated/types.ts';
+import type { Result } from '../../engine/src/engine.ts';
+import { render } from './render.ts';
+import type { CompiledTemplate } from './template.ts';
+
+export const TEMPLATES = templatesJson.templates as CompiledTemplate[];
+const BY_ID = new Map(TEMPLATES.map(t => [t.id, t]));
+
+export const hasTemplate = (id: string) => BY_ID.has(id);
+
+/** Renders the document `id` for one system. Throws if there is no template for it. */
+export function renderDocument(id: string, answers: Answers, result: Result, today: string) {
+  const t = BY_ID.get(id);
+  if (!t) throw new Error(`No template for "${id}"`);
+  return render(t, { answers, result, today });
+}
+
+export { render, formatValue, sourceFor, unknownRefs } from './render.ts';
+export { toMarkdown, toHtml, documentText, plain } from './blocks.ts';
+export type { Block, Inline, RenderedDocument, SourceRef } from './blocks.ts';
+export { toDocx } from './docx.ts';
+export { inventoryCsv, inventoryMarkdown } from './inventory.ts';
+export type { InventoryEntry } from './inventory.ts';
+export type { CompiledTemplate, Section, SectionKind } from './template.ts';
