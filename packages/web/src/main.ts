@@ -1,12 +1,13 @@
 // The Cited workspace UI. Plain DOM, no framework. All decisions come from the model
 // (questions.ts, workspace.ts), which comes from the engine and the catalog.
 import { plan, unansweredClassifierInputs, GROUPS, INPUT_BY_ID, type Plan, type Stage } from './model/questions.ts';
-import { activeSystem, addSystem, emptyWorkspace, importV1Json, mergedAnswers, removeSystem, selectSystem, setAnswer, type Workspace } from './model/workspace.ts';
+import { activeSystem, addSystem, emptyWorkspace, importV1Json, mergedAnswers, removeSystem, selectSystem, setAnswer, setDraft, type Workspace } from './model/workspace.ts';
+import { normaliseServiceUrl, requestDraft, requestPrefill, SETTINGS_KEY, type PrefillResponse, type PrefillSource } from './model/prefill.ts';
 import { indexedDbStore, memoryStore, type Store } from './model/storage.ts';
 import { optionText, COUNTRIES } from '../../docgen/src/labels.ts';
 import { PRESETS } from './model/presets.ts';
 import { fmt } from '../../engine/src/engine.ts';
-import { hasTemplate, renderDocument, toHtml, toMarkdown, toDocx, inventoryCsv, inventoryMarkdown, type RenderedDocument } from '../../docgen/src/index.ts';
+import { hasTemplate, renderDocument, draftableSections, formatValue, toHtml, toMarkdown, toDocx, inventoryCsv, inventoryMarkdown, type RenderedDocument } from '../../docgen/src/index.ts';
 import type { Answers, InputId, Wave } from '../../catalog/src/generated/types.ts';
 import type { ResolvedInput } from '../../catalog/src/load.ts';
 
@@ -215,7 +216,7 @@ const slug = (s: unknown) => String(s || 'system').toLowerCase().replace(/[^a-z0
 function currentDocument(id: string): RenderedDocument | null {
   const s = activeSystem(ws);
   if (!s || !current) return null;
-  return renderDocument(id, mergedAnswers(ws, s.id), current.result, TODAY);
+  return renderDocument(id, mergedAnswers(ws, s.id), current.result, TODAY, s.drafts?.[id]);
 }
 
 async function downloadDocument(id: string, format: 'md' | 'docx') {
@@ -241,7 +242,129 @@ function preview(id: string) {
   $('docTitle').textContent = doc.title;
   $('docMissing').textContent = doc.meta.missing.length ? `${doc.meta.missing.length} answer${doc.meta.missing.length === 1 ? ' is' : 's are'} still missing and marked in the text.` : 'Every answer this document needs is filled in.';
   $('docBody').innerHTML = toHtml(doc);
-  $<HTMLDialogElement>('docDialog').showModal();
+  $('docDraft').hidden = !serviceUrl || !draftableSections(id).length;
+  $('docUndraft').hidden = !doc.meta.ai_drafted.length;
+  const dlg = $<HTMLDialogElement>('docDialog');
+  if (!dlg.open) dlg.showModal();
+}
+
+// ---- AI pre-fill and drafting (optional) -------------------------------------------
+let serviceUrl: string | null = null;
+function loadSettings() {
+  try { serviceUrl = normaliseServiceUrl(localStorage.getItem(SETTINGS_KEY) ?? ''); } catch { serviceUrl = null; }
+  $<HTMLInputElement>('aiUrl').value = serviceUrl ?? '';
+  showSettings();
+}
+function showSettings() {
+  $('aiState').textContent = serviceUrl ? `On: ${new URL(serviceUrl).host}` : 'Off';
+  $('openPrefill').hidden = !serviceUrl;
+}
+
+let pending: PrefillResponse | null = null;
+let prefillAbort: AbortController | null = null;
+
+function openPrefill() {
+  pending = null;
+  $<HTMLTextAreaElement>('prefillText').value = '';
+  $<HTMLInputElement>('prefillFile').value = '';
+  $('prefillError').textContent = '';
+  $('prefillAsk').hidden = false;
+  $('prefillResults').hidden = true;
+  $('prefillPrivacy').textContent = `Sends the text or file to ${new URL(serviceUrl!).host}, which passes it to Anthropic's Claude API. Leave out personal data the system description does not need.`;
+  $<HTMLDialogElement>('prefillDialog').showModal();
+}
+
+async function fileSource(f: File): Promise<PrefillSource> {
+  const type = f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : f.name.toLowerCase().endsWith('.md') ? 'text/markdown' : 'text/plain';
+  if (f.size > 10 * 1024 * 1024) throw new Error('The file is larger than 10 MB.');
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { file: { name: f.name.slice(0, 200), media_type: type, data_base64: btoa(bin) } };
+}
+
+async function sendPrefill() {
+  const file = $<HTMLInputElement>('prefillFile').files?.[0];
+  const text = $<HTMLTextAreaElement>('prefillText').value;
+  if (!file && !text.trim()) { $('prefillError').textContent = 'Paste a description or choose a file first.'; return; }
+  $('prefillError').textContent = '';
+  const btn = $<HTMLButtonElement>('prefillSend');
+  btn.disabled = true; btn.textContent = 'Reading\u2026';
+  prefillAbort = new AbortController();
+  try {
+    pending = await requestPrefill(serviceUrl!, file ? await fileSource(file) : { text }, prefillAbort.signal);
+    showProposals();
+  } catch (err) {
+    if ((err as Error).name !== 'AbortError') $('prefillError').textContent = (err as Error).message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Propose answers';
+  }
+}
+
+function showProposals() {
+  const s = activeSystem(ws);
+  if (!s || !pending) return;
+  const a = mergedAnswers(ws, s.id) as Record<string, unknown>;
+  const label = (id: string) => INPUT_BY_ID.get(id as InputId)?.label ?? id;
+  const shown = (id: string, v: unknown) => formatValue(INPUT_BY_ID.get(id as InputId)!, v) ?? '';
+  $('prefillAsk').hidden = true;
+  $('prefillResults').hidden = false;
+  $('prefillSummary').textContent = pending.proposals.length
+    ? `${pending.proposals.length} proposed answer${pending.proposals.length === 1 ? '' : 's'} from ${pending.model || 'the model'}. Tick the ones to apply. High-confidence answers to unanswered questions are ticked; answers that would replace yours are not. Nothing changes until you click Apply.`
+    : 'The service found nothing in the text that answers a question.';
+  $('proposalList').innerHTML = pending.proposals.map((p, n) => {
+    const cur = a[p.input_id];
+    const same = JSON.stringify(cur) === JSON.stringify(p.value);
+    return `<li><label><input type="checkbox" data-proposal="${n}"${p.confidence === 'high' && cur === undefined ? ' checked' : ''}${same ? ' disabled' : ''}>
+      <span><strong>${esc(label(p.input_id))}</strong>: ${esc(shown(p.input_id, p.value))} <small class="conf c-${p.confidence}">${p.confidence} confidence</small>
+      ${p.quote ? `<blockquote>${esc(p.quote)}</blockquote>` : ''}
+      ${same ? '<small>Already your answer.</small>' : cur !== undefined ? `<small>Replaces: ${esc(shown(p.input_id, cur))}</small>` : ''}
+      ${p.quote_verified === null ? '<small>Quote not checked against the file.</small>' : ''}</span></label></li>`;
+  }).join('');
+  $('prefillApply').hidden = !pending.proposals.length;
+}
+
+function applyProposals() {
+  const s = activeSystem(ws);
+  if (!s || !pending) return;
+  const chosen = [...document.querySelectorAll<HTMLInputElement>('#proposalList input[data-proposal]:checked')].map(x => pending!.proposals[Number(x.dataset.proposal)]);
+  let next = ws;
+  for (const p of chosen) next = setAnswer(next, s.id, p.input_id, p.value);
+  $<HTMLDialogElement>('prefillDialog').close();
+  commit(next, { form: true });
+  status(chosen.length ? `Applied ${chosen.length} proposed answer${chosen.length === 1 ? '' : 's'}. Check them in the form.` : 'No proposals applied.');
+}
+
+async function draftCurrentDocument() {
+  const s = activeSystem(ws);
+  if (!s || !serviceUrl || !previewId) return;
+  const id = previewId;
+  const btn = $<HTMLButtonElement>('docDraft');
+  btn.disabled = true;
+  const sections = draftableSections(id);
+  try {
+    for (const [n, section] of sections.entries()) {
+      btn.textContent = `Drafting ${n + 1} of ${sections.length}\u2026`;
+      const r = await requestDraft(serviceUrl, id, section, mergedAnswers(ws, s.id));
+      commit(setDraft(ws, s.id, id, section, { ...r, drafted_on: TODAY }));
+    }
+    status('AI drafts added. They are marked in the document; check every statement.');
+  } catch (err) {
+    status((err as Error).message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Draft with AI';
+    preview(id);
+  }
+}
+
+function removeDrafts() {
+  const s = activeSystem(ws);
+  if (!s || !previewId) return;
+  let next = ws;
+  for (const section of draftableSections(previewId)) next = setDraft(next, s.id, previewId, section, null);
+  commit(next);
+  preview(previewId);
+  status('AI drafts removed.');
 }
 
 function wire() {
@@ -307,6 +430,21 @@ function wire() {
   });
   $('exportCsv').addEventListener('click', () => download(`cited-ai-inventory-${TODAY}.csv`, '\uFEFF' + inventoryCsv(inventory()), 'text/csv'));
   $('exportInvMd').addEventListener('click', () => download(`cited-ai-inventory-${TODAY}.md`, inventoryMarkdown(inventory(), fmt(TODAY)), 'text/markdown'));
+  $('aiSave').addEventListener('click', () => {
+    const raw = $<HTMLInputElement>('aiUrl').value;
+    const url = normaliseServiceUrl(raw);
+    if (raw.trim() && !url) { $('aiState').textContent = 'Use an https address (or http://localhost for a service on this computer).'; return; }
+    serviceUrl = url;
+    try { if (url) localStorage.setItem(SETTINGS_KEY, url); else localStorage.removeItem(SETTINGS_KEY); } catch { /* settings last for this visit */ }
+    showSettings();
+    status(url ? 'AI pre-fill is on.' : 'AI pre-fill is off.');
+  });
+  $('openPrefill').addEventListener('click', openPrefill);
+  $('prefillSend').addEventListener('click', sendPrefill);
+  $('prefillApply').addEventListener('click', applyProposals);
+  $('prefillClose').addEventListener('click', () => { prefillAbort?.abort(); $<HTMLDialogElement>('prefillDialog').close(); });
+  $('docDraft').addEventListener('click', draftCurrentDocument);
+  $('docUndraft').addEventListener('click', removeDrafts);
   const docDlg = $<HTMLDialogElement>('docDialog');
   $('docClose').addEventListener('click', () => docDlg.close());
   $('docMd').addEventListener('click', () => downloadDocument(previewId, 'md'));
@@ -334,6 +472,7 @@ async function start() {
   try { store = indexedDbStore(); ws = await store.load(); }
   catch { store = memoryStore(); status('This browser does not allow saving here; your answers last until you close the tab.'); }
   wire();
+  loadSettings();
   render(true);
 }
 

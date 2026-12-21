@@ -5,6 +5,7 @@ import { fromV1, type V1Answers } from '../../../engine/src/v1-adapter.ts';
 import { V1_KEYS } from '../../../engine/src/v1-adapter.ts';
 import type { Answers, InputId } from '../../../catalog/src/generated/types.ts';
 import { INPUT_BY_ID } from './questions.ts';
+import type { SectionDraft } from '../../../docgen/src/render.ts';
 
 export const WORKSPACE_SCHEMA = 1;
 
@@ -14,6 +15,8 @@ export interface SystemRecord {
   answers: Answers;
   created: string;
   updated: string;
+  /** AI drafts of document sections, by document id, then section id. Optional: older workspaces have none. */
+  drafts?: Record<string, Record<string, SectionDraft>>;
 }
 
 export interface Workspace {
@@ -87,6 +90,21 @@ export function setAnswer(ws: Workspace, systemId: string, id: InputId, value: u
   return {
     ...ws,
     systems: ws.systems.map(s => (s.id === systemId ? { ...s, answers: put(s.answers), updated: now() } : s)),
+  };
+}
+
+/** Stores (or, with null, removes) the AI draft of one section of one document. */
+export function setDraft(ws: Workspace, systemId: string, documentId: string, sectionId: string, draft: SectionDraft | null): Workspace {
+  return {
+    ...ws,
+    systems: ws.systems.map(s => {
+      if (s.id !== systemId) return s;
+      const doc = { ...(s.drafts?.[documentId] ?? {}) };
+      if (draft) doc[sectionId] = draft; else delete doc[sectionId];
+      const drafts = { ...(s.drafts ?? {}), [documentId]: doc };
+      if (!Object.keys(doc).length) delete drafts[documentId];
+      return { ...s, drafts, updated: now() };
+    }),
   };
 }
 

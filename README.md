@@ -50,7 +50,7 @@ The engine also works out which compliance documents apply to a system (`applica
 
 The input and document catalogs in `docs/catalog/` are validated and compiled by `packages/catalog` (see its README for the schema and the expression language).
 
-The page (`packages/classic/index.src.html`) is plain HTML, CSS and JavaScript with no framework. Its build bundles the engine and rules into the page to produce a single self-contained `index.html` that runs anywhere, including GitHub Pages. Answers never leave the browser.
+The page (`packages/classic/index.src.html`) is plain HTML, CSS and JavaScript with no framework. Its build bundles the engine and rules into the page to produce a single self-contained `index.html` that runs anywhere, including GitHub Pages. It makes no network requests: answers never leave the browser.
 
 | Package | What it holds |
 | --- | --- |
@@ -60,12 +60,13 @@ The page (`packages/classic/index.src.html`) is plain HTML, CSS and JavaScript w
 | `packages/docgen` | Document templates and the renderer: Markdown, HTML preview, Word, and the inventory as CSV |
 | `packages/classic` | The free single-page classifier |
 | `packages/web` | The workspace (beta), built into `app/` |
+| `packages/extract` | Optional AI pre-fill and section drafting service (Python, FastAPI, Claude API) |
 
 Legal modelling decisions are recorded in `docs/solutions/legal-modelling/`.
 
 ## The workspace (beta)
 
-`app/` is a second page for people with more than one AI system. It keeps an inventory of systems in the browser (IndexedDB; nothing is sent anywhere) and generates its questionnaire from the input catalog:
+`app/` is a second page for people with more than one AI system. It keeps an inventory of systems in the browser (IndexedDB; nothing is sent anywhere unless you turn on AI pre-fill, below) and generates its questionnaire from the input catalog:
 
 - Organisation answers (name, size, public role and so on) are asked once and shared by every system.
 - A question only appears when the classification or an applicable document needs it, and follow-up questions only once the question they depend on is answered. The customer service chatbot example needs 15 questions before its first result.
@@ -79,7 +80,16 @@ The 16 deployer and SME documents (Wave A) are generated: the classification rep
 
 Templates live in `packages/docgen/templates/` as Markdown with marked sections: **fixed** wording, **field** sections filled from answers, and **drafted** sections that are labelled as drafts to review. Fixed text never types an article number: it cites through a registry of articles in `rules.yaml`, and the build and tests fail if a template or the engine produces a reference that is not in it. Every document lists the articles it cites, with their titles and sources, at the end.
 
-No template has been reviewed by a lawyer yet. Each says so at the top until its `reviewed_on` date is set. Generation uses no language model.
+No template has been reviewed by a lawyer yet. Each says so at the top until its `reviewed_on` date is set. Generation uses no language model unless you ask for an AI draft (below).
+
+### AI pre-fill and drafting (optional)
+
+If you run the `packages/extract` service and enter its address under **AI pre-fill (optional)**, two buttons appear:
+
+- **Pre-fill from a description** sends pasted text or a file (text, Markdown or PDF) to the service, which proposes answers. Each proposal shows the quote it rests on and a confidence. Nothing changes until you tick proposals and click Apply. High-confidence answers to unanswered questions are pre-ticked; answers that would replace yours never are.
+- **Draft with AI**, in a document preview, drafts the sections marked as drafts from that document's own answers only. Drafts are labelled "Drafted by AI" in the preview and in the Word file, and can be removed.
+
+The model never classifies: the rules engine computes the tier from the answers, as without pre-fill. With pre-fill off (the default), nothing leaves the browser. With it on, only what you send by clicking goes to the service and from there to the Claude API. See `packages/extract/README.md` for privacy and how the output is checked, and `docs/evals/prefill/` for the eval.
 
 ## Legal coverage
 
@@ -104,13 +114,14 @@ Needs Node 22.18 or later (it runs TypeScript files directly).
 
 ```bash
 npm ci          # dev tooling only; the page itself has no dependencies
-npm test        # 333 tests across the six packages
+npm test        # 348 tests across the six packages
 npm run build   # rules, catalogs, index.html, then app/
-npm run e2e     # drives the built workspace in Chromium (needs Playwright installed)
+npm run e2e     # drives the built workspace in Chromium (needs Playwright installed;
+                # with PYTHON set, also pre-fill against a fake model)
 open index.html # or serve the folder with any static server
 ```
 
-CI (`.github/workflows/ci.yml`) runs the tests, the type check and the build on every push, and fails if the committed `index.html`, `app/` or any generated file is out of date.
+CI (`.github/workflows/ci.yml`) runs the tests (including the pre-fill service's, with no API calls), the type check and the build on every push, and fails if the committed `index.html`, `app/` or any generated file is out of date.
 
 For the workspace during development: `npm run dev -w packages/web`.
 
@@ -125,7 +136,8 @@ GitHub Pages serves the `main` branch root. `index.html` is the whole app.
 - `packages/catalog` and `packages/rules`: schema checks, including deliberately broken catalogs and rules that must be rejected.
 - `packages/docgen/test`: every Wave A document rendered for a blank system, each example and a fully answered system; no reference outside `rules.yaml`; nothing missing when everything is answered; escaping of user text; the Word file's contents; the inventory CSV (including formula injection); and templates that must be rejected.
 - `packages/engine/tests/citations.test.ts`: every reference the engine can emit is in `rules.yaml`.
-- `packages/web/test`: which questions the workspace asks and when, organisation answers shared across systems, importing classifier exports, storage.
+- `packages/web/test`: which questions the workspace asks and when, organisation answers shared across systems, importing classifier exports, storage, and the checks on pre-fill replies and service addresses.
+- `packages/extract/tests`: the pre-fill service with a fake model: catalog-generated validation, dropped proposals and quote checks, refusals and API errors, the HTTP API, drafting only from a document's declared inputs, and the article references shared with the TypeScript side.
 - `packages/web/e2e/run.cjs`: a browser run of the built workspace (`npm run e2e`), not part of CI.
 
 ## Limits
@@ -136,7 +148,6 @@ This is a screening aid, not legal advice. It does not cover the duties of impor
 
 - Importer and distributor duties (Art. 23-24)
 - Link each obligation to the relevant Commission guidelines and harmonised standards as they are published
-- Optional LLM step to pre-fill answers from a free-text system description and draft the sections marked as drafts, with the rules engine still making the decision
 - Provider documents for high-risk systems (technical documentation, instructions for use, risk management, quality management)
 
 ## Author

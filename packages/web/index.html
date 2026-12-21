@@ -11,7 +11,7 @@
 <header class="top">
   <div>
     <h1>Cited workspace <span class="beta">beta</span></h1>
-    <p>Your AI systems, their EU AI Act classification, and the documents each one needs. Everything stays in this browser.</p>
+    <p>Your AI systems, their EU AI Act classification, and the documents each one needs. Everything stays in this browser unless you turn on AI pre-fill.</p>
   </div>
   <a class="back" href="../">Quick classifier</a>
 </header>
@@ -28,6 +28,14 @@
       <button type="button" id="exportWs">Export workspace</button>
       <div class="pair"><span>AI inventory:</span> <button type="button" id="exportCsv" class="link">CSV</button> <button type="button" id="exportInvMd" class="link">Markdown</button></div>
     </div>
+    <details class="aiSettings" id="aiSettings">
+      <summary>AI pre-fill (optional)</summary>
+      <p class="hint">Off unless you give the address of a Cited pre-fill service. Text you send for pre-fill, and the answers a document uses when you ask for a draft, go to that service, which passes them to Anthropic's Claude API and keeps nothing. Everything else stays in this browser.</p>
+      <label for="aiUrl">Service address</label>
+      <input id="aiUrl" type="url" placeholder="https://…" autocomplete="off">
+      <div class="dialogActions"><button type="button" id="aiSave">Save</button></div>
+      <p id="aiState" class="hint"></p>
+    </details>
     <p id="status" role="status" aria-live="polite"></p>
   </aside>
 
@@ -39,6 +47,7 @@
     <form id="form" autocomplete="off" hidden>
       <div class="sysHead">
         <h2 id="sysTitle"></h2>
+        <button type="button" id="openPrefill" hidden>Pre-fill from a description</button>
         <button type="button" id="deleteSystem" class="danger">Delete system</button>
       </div>
       <section id="stage-classify" aria-labelledby="h-classify">
@@ -79,10 +88,34 @@
   </form>
 </dialog>
 
+<dialog id="prefillDialog" class="docDialog" aria-labelledby="prefillTitle">
+  <div class="docHead">
+    <h2 id="prefillTitle">Pre-fill from a description</h2>
+    <div class="dialogActions"><button type="button" id="prefillClose">Close</button></div>
+  </div>
+  <div class="docBody">
+    <div id="prefillAsk">
+      <p>Paste a description of the system, or choose a PDF, text or Markdown file. The service proposes answers, each with the passage it is based on. Nothing changes until you choose which proposals to apply.</p>
+      <textarea id="prefillText" rows="8" aria-label="Description of the system"></textarea>
+      <input type="file" id="prefillFile" accept="application/pdf,.pdf,text/plain,.txt,text/markdown,.md" aria-label="File describing the system">
+      <p id="prefillPrivacy" class="hint"></p>
+      <div class="dialogActions"><button type="button" id="prefillSend">Propose answers</button></div>
+    </div>
+    <p id="prefillError" class="error" role="alert"></p>
+    <form id="prefillResults" hidden>
+      <p id="prefillSummary"></p>
+      <ul id="proposalList" class="proposals"></ul>
+      <div class="dialogActions"><button type="button" id="prefillApply">Apply selected</button></div>
+    </form>
+  </div>
+</dialog>
+
 <dialog id="docDialog" class="docDialog" aria-labelledby="docTitle">
   <div class="docHead">
     <h2 id="docTitle"></h2>
     <div class="dialogActions">
+      <button type="button" id="docDraft" hidden>Draft with AI</button>
+      <button type="button" id="docUndraft" hidden>Remove AI drafts</button>
       <button type="button" id="docMd">Download Markdown</button>
       <button type="button" id="docDocx">Download Word</button>
       <button type="button" id="docClose">Close</button>

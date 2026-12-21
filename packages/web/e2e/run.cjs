@@ -123,6 +123,49 @@ const visible = page => page.$$eval('#stage-classify .q', qs => qs.length);
   const csvText = fs.readFileSync(await csv.path(), 'utf8');
   assert.equal(csvText.trim().split('\r\n').length, 1 + await page.$$eval('#systemList li', l => l.length));
 
+  // 9. Optional AI pre-fill and drafting, against the real service with a stand-in model.
+  if (process.env.PYTHON) {
+    const { spawn } = require('node:child_process');
+    const port = 8765;
+    const svc = spawn(process.env.PYTHON, [path.join(__dirname, 'fake_service.py'), String(port), new URL(url).origin], { stdio: ['ignore', 'inherit', 'inherit'] });
+    try {
+      for (let i = 0; i < 50; i++) {
+        try { if ((await fetch(`http://127.0.0.1:${port}/health`)).ok) break; } catch { /* starting */ }
+        await new Promise(r => setTimeout(r, 200));
+      }
+      assert.equal(await page.isVisible('#openPrefill'), false, 'pre-fill is off by default');
+      await page.click('#aiSettings summary');
+      await page.fill('#aiUrl', 'http://evil.example');
+      await page.click('#aiSave');
+      assert.match(await page.textContent('#aiState'), /https/);
+      await page.fill('#aiUrl', `http://127.0.0.1:${port}`);
+      await page.click('#aiSave');
+      await page.click('#newSystem');
+      await page.click('#openPrefill');
+      await page.fill('#prefillText', 'TalentMatch is a SaaS tool. It scores and ranks job applicants for recruiters. We are the provider.');
+      await page.click('#prefillSend');
+      await page.waitForSelector('#prefillResults:not([hidden])');
+      assert.equal(await page.$$eval('#proposalList li', l => l.length), 3);
+      assert.equal(await page.textContent('#result .tier span'), 'Minimal risk', 'nothing applied before the click');
+      await page.uncheck('#proposalList input[data-proposal="1"]');  // keep the role unanswered
+      await page.click('#prefillApply');
+      await page.waitForFunction(() => document.querySelector('#sysTitle').textContent === 'TalentMatch');
+      assert.equal((await page.textContent('#result .tier span')).trim(), 'High-risk AI system');
+      assert.deepEqual(await page.$$eval('[data-input="org.roles"] input:checked', x => x.length), 0);
+      // Drafting
+      await page.click('#result ul.docs li:has-text("AI literacy plan") [data-preview]');
+      await page.waitForSelector('#docDialog[open]');
+      await page.click('#docDraft');
+      await page.waitForSelector('#docBody .note.ai');
+      assert.match(await page.textContent('#docBody'), /drafted by an AI model \(fake-model\)/);
+      await page.click('#docUndraft');
+      assert.equal(await page.$('#docBody .note.ai'), null);
+      await page.click('#docClose');
+    } finally {
+      svc.kill();
+    }
+  }
+
   await page.screenshot({ path: process.env.SHOT || path.join(require('node:os').tmpdir(), 'cited-workspace.png'), fullPage: false });
 
   assert.deepEqual(errors, []);

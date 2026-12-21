@@ -1,0 +1,25 @@
+[project]
+name = "cited-extract"
+version = "0.1.0"
+description = "Optional pre-fill and section drafting service for the Cited workspace (Claude API)"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+  "anthropic>=2.23,<3",
+  "fastapi>=0.168,<1",
+  "pydantic>=2.14,<3",
+  "uvicorn>=0.38",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.28"]
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["cited_extract"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

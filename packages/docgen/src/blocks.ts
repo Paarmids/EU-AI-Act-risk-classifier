@@ -5,6 +5,8 @@ export type Inline =
   | { t: 'text'; s: string; b?: boolean }
   /** A value the user gave. Kept apart from template text so it is escaped, never parsed. */
   | { t: 'value'; s: string }
+  /** Text an AI model drafted. Escaped like a value, but its citations are checked like template text. */
+  | { t: 'draft'; s: string }
   /** A required value the user has not given yet. */
   | { t: 'missing'; label: string }
   /** A citation, resolved against rules.yaml. */
@@ -16,7 +18,7 @@ export type Block =
   | { t: 'ul'; items: Inline[][] }
   | { t: 'table'; head: Inline[][]; rows: Inline[][][] }
   /** A boxed note: a draft to review, an unreviewed template, or the disclaimer. */
-  | { t: 'note'; kind: 'draft' | 'unreviewed' | 'info'; inl: Inline[] };
+  | { t: 'note'; kind: 'draft' | 'ai' | 'unreviewed' | 'info'; inl: Inline[] };
 
 export interface SourceRef { ref: string; title: string; url: string; source: string }
 
@@ -30,6 +32,8 @@ export interface RenderedDocument {
     rules_version: string;
     law_reviewed: string;
     generated_on: string;
+    /** Sections whose text an AI model drafted, with the model named. */
+    ai_drafted: { section: string; model: string; drafted_on: string }[];
     /** Inputs shown as missing, in order of first appearance. */
     missing: string[];
     /** Every single reference the document cites, in order of first appearance. */
@@ -42,7 +46,10 @@ export interface RenderedDocument {
 export const text = (s: string, b = false): Inline => (b ? { t: 'text', s, b } : { t: 'text', s });
 export const missingText = (label: string) => `[Missing: ${label}]`;
 
-/** Plain text of a run of inlines, as a reader sees it. Without values: only what the template and rules wrote. */
+/**
+ * Plain text of a run of inlines, as a reader sees it. Without values: only what Cited
+ * wrote (template, rules and AI drafts), so drafted citations are checked too.
+ */
 export function plain(inl: Inline[], values = true): string {
   return inl.map(i => (i.t === 'missing' ? missingText(i.label) : i.t === 'cite' ? i.ref : i.t === 'value' && !values ? ' ' : i.s)).join('');
 }
@@ -68,14 +75,14 @@ function mdInline(inl: Inline[], inCell = false): string {
   return inl.map(i => {
     let s: string;
     if (i.t === 'text') s = i.b ? `**${i.s}**` : i.s;
-    else if (i.t === 'value') s = mdEscape(i.s);
+    else if (i.t === 'value' || i.t === 'draft') s = mdEscape(i.s);
     else if (i.t === 'missing') s = `**${mdEscape(missingText(i.label))}**`;
     else s = i.ref;
     return inCell ? s.replace(/\n/g, '<br>') : s.replace(/\n/g, '  \n');
   }).join('');
 }
 
-const NOTE_LABEL = { draft: 'Draft for review', unreviewed: 'Not yet reviewed by a lawyer', info: 'Note' } as const;
+const NOTE_LABEL = { draft: 'Draft for review', ai: 'Drafted by AI', unreviewed: 'Not yet reviewed by a lawyer', info: 'Note' } as const;
 
 export function toMarkdown(doc: RenderedDocument): string {
   const out: string[] = [];
@@ -99,6 +106,7 @@ function htmlInline(inl: Inline[]): string {
   return inl.map(i => {
     if (i.t === 'text') return i.b ? `<strong>${esc(i.s)}</strong>` : esc(i.s);
     if (i.t === 'value') return `<span class="val">${esc(i.s).replace(/\n/g, '<br>')}</span>`;
+    if (i.t === 'draft') return `<span class="ai">${esc(i.s).replace(/\n/g, '<br>')}</span>`;
     if (i.t === 'missing') return `<mark class="missing">${esc(missingText(i.label))}</mark>`;
     return `<span class="cite">${esc(i.ref)}</span>`;
   }).join('');

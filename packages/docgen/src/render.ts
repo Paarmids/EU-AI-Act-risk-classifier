@@ -27,7 +27,11 @@ export interface RenderContext {
   result: Result;
   /** ISO date of generation. */
   today: string;
+  /** AI drafts of `drafted` sections, by section id. Each replaces the section's fill-in text. */
+  drafts?: Record<string, SectionDraft>;
 }
+
+export interface SectionDraft { paragraphs: string[]; model: string; drafted_on: string }
 
 const input = (id: string): ResolvedInput => {
   const i = INPUT.get(id);
@@ -280,19 +284,31 @@ export function render(t: CompiledTemplate, ctx: RenderContext): RenderedDocumen
   if (t.reviewed_on === null) {
     blocks.push({ t: 'note', kind: 'unreviewed', inl: [text(`This template (version ${t.template_version}) has not yet been reviewed by a lawyer. Check its fixed wording before you rely on it.`)] });
   }
+  const aiDrafted: RenderedDocument['meta']['ai_drafted'] = [];
   for (const s of t.sections) {
-    const body = toBlocks(st, emit(st, parseBody(s.body), null));
+    let body = toBlocks(st, emit(st, parseBody(s.body), null));
     if (!body.length) continue;
     if (s.kind === 'drafted') {
       const at = body[0].t === 'h' ? 1 : 0;
-      body.splice(at, 0, { t: 'note', kind: 'draft', inl: [text('Drafted from your answers. Check and complete this section before use.')] });
+      const ai = ctx.drafts?.[s.id];
+      if (ai && ai.paragraphs.length) {
+        // Keep the template's heading; the draft replaces the fill-in text after it.
+        body = [
+          ...body.slice(0, at),
+          { t: 'note', kind: 'ai', inl: [text(`This section was drafted by an AI model (${ai.model}) from your answers on ${fmt(ai.drafted_on)}. Check every statement before use.`)] },
+          ...ai.paragraphs.map((p): Block => ({ t: 'p', inl: [{ t: 'draft', s: p }] })),
+        ];
+        aiDrafted.push({ section: s.id, model: ai.model, drafted_on: ai.drafted_on });
+      } else {
+        body.splice(at, 0, { t: 'note', kind: 'draft', inl: [text('Drafted from your answers. Check and complete this section before use.')] });
+      }
     }
     blocks.push(...body);
   }
 
   const doc: RenderedDocument = {
     id: t.id, title: t.title, blocks,
-    meta: { template_version: t.template_version, reviewed_on: t.reviewed_on, rules_version: r.rules_version, law_reviewed: r.law_reviewed, generated_on: ctx.today, missing: st.missing, refs: [], sources: [] },
+    meta: { template_version: t.template_version, reviewed_on: t.reviewed_on, ai_drafted: aiDrafted, rules_version: r.rules_version, law_reviewed: r.law_reviewed, generated_on: ctx.today, missing: st.missing, refs: [], sources: [] },
   };
   const refs = [...new Set(atomicRefs(documentText(doc, false)))];
   const sources: SourceRef[] = [];

@@ -129,6 +129,33 @@ describe('content', () => {
   });
 });
 
+describe('AI drafts', () => {
+  const result = classify(COMPLETE, TODAY);
+  const drafts = { conclusion: { paragraphs: ['Example Bank N.V. concludes that use may proceed once the measures in **section 6** are in place (Art. 27(1)).', 'Review: [date].'], model: 'claude-opus-5-6', drafted_on: '2027-01-05' } };
+
+  test('replace the fill-in text, keep the heading, and say they are AI drafts', () => {
+    const doc = renderDocument('fria', COMPLETE, result, TODAY, drafts);
+    const md = toMarkdown(doc);
+    expect(md).toMatch(/## Conclusion\n\n> \*\*Drafted by AI\.\*\* This section was drafted by an AI model \(claude-opus-5-6\) from your answers on 5 Jan 2027\./);
+    expect(md).not.toContain('[may proceed / may proceed once');
+    expect(md).toContain('concludes that use may proceed once the measures in \\*\\*section 6\\*\\* are in place');
+    expect(doc.meta.ai_drafted).toEqual([{ section: 'conclusion', model: 'claude-opus-5-6', drafted_on: '2027-01-05' }]);
+    expect(doc.meta.refs).toContain('Art. 27(1)');
+    expect(toHtml(doc)).toContain('<span class="ai">');
+  });
+
+  test('their citations are checked against rules.yaml', () => {
+    const bad = { conclusion: { ...drafts.conclusion, paragraphs: ['As Art. 999 requires.'] } };
+    expect(unknownRefs(renderDocument('fria', COMPLETE, result, TODAY, bad))).toEqual(['Art. 999']);
+  });
+
+  test('a draft for a section that is not drafted is ignored', () => {
+    const doc = renderDocument('fria', COMPLETE, result, TODAY, { processes: drafts.conclusion });
+    expect(doc.meta.ai_drafted).toEqual([]);
+    expect(toMarkdown(doc)).toContain('Consumer loan underwriting');
+  });
+});
+
 describe('DOCX', () => {
   test('is a Word file with the document text', async () => {
     const doc = renderDocument('fria', COMPLETE, classify(COMPLETE, TODAY), TODAY);

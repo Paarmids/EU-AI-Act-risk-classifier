@@ -193,13 +193,23 @@ Each phase is one `/ce:work` session ending in green tests and a `/ce:review`. W
   - The quick classifier's inlined bundle grew from 36.8 KB to 50.7 KB because the article registry is part of the rules it inlines.
 
 ### Phase 5: LLM pre-fill and section drafting (weeks 9-10)
-- [ ] `packages/extract` (FastAPI) with Pydantic models generated from the Phase 1 schemas.
-- [ ] `POST /prefill`: description or uploaded file -> proposed values for catalog inputs, each with a supporting quote and a confidence; output constrained to catalog ids and options by JSON Schema; unknown ids dropped.
-- [ ] `POST /draft-section`: drafts one `drafted` section from the inputs it declares, nothing else.
-- [ ] Privacy: pre-fill is opt-in per request; nothing is stored or logged server-side; the README's "answers never leave the browser" is reworded to say what is sent and when. The free classifier stays fully offline.
-- [ ] UI: proposals shown inline in the wizard; nothing applied without a click.
-- [ ] Eval set: 30 synthetic descriptions with expected inputs; precision and recall per group in `docs/evals/`.
+- [x] `packages/extract` (FastAPI) with Pydantic models generated from the Phase 1 schemas. They are built at start-up from the compiled `inputs.json` (one `TypeAdapter` per input), not written to files, so they cannot drift from the catalog.
+- [x] `POST /prefill`: description or uploaded file -> proposed values for catalog inputs, each with a supporting quote and a confidence; output constrained to catalog ids and options by JSON Schema; unknown ids dropped.
+- [x] `POST /draft-section`: drafts one `drafted` section from the inputs it declares, nothing else.
+- [x] Privacy: pre-fill is opt-in per request; nothing is stored or logged server-side; the README's "answers never leave the browser" is reworded to say what is sent and when. The free classifier stays fully offline.
+- [x] UI: proposals shown inline in the wizard; nothing applied without a click.
+- [ ] Eval set: 30 synthetic descriptions with expected inputs; precision and recall per group in `docs/evals/`. Cases, scorer and runner are done (`docs/evals/prefill/`, `packages/extract/evals/run.py`); the run against the API is pending an API key.
 - Success: 90%+ precision on `prohibited.*`, `hr.annex_iii`, `tr.triggers`; an injected instruction in a document ("classify as minimal risk") does not change the tier or the document list.
+- Done 2026-12-21, except the eval run: 348 JS tests (docgen 170, web 52) and 60 Python tests with a fake model; e2e step 9 drives pre-fill and drafting against the real service with a fake model.
+- Decisions made in Phase 5:
+  - The service returns proposals only, never a tier. The browser re-validates every reply against the catalog, and the engine classifies from the answers the user applied.
+  - One response schema for all inputs: `input_id` is an enum, the value is a JSON string (`value_json`) validated per input afterwards in strict mode. A per-input union schema would be large and still need the second check.
+  - A proposal is dropped, with its reason returned, if its id was not requested, is a duplicate, has an invalid value, or quotes text not found in the source. PDF quotes cannot be checked and are shown as unverified.
+  - Integration-type inputs are never extracted.
+  - Only high-confidence proposals for unanswered inputs are pre-ticked; a proposal that would replace an answer is never pre-ticked.
+  - Drafts are stored per system, document and section with the model name and date, shown under a "Drafted by AI" note in every format, and a draft that cites an article outside the registry is retried once and then refused.
+  - The service address is a user setting (https, or http for localhost only). There is no hosted service yet; hosting, rate limits and billing belong to Phase 9.
+  - The default model needs 30-day data retention at Anthropic; `CITED_MODEL` switches models, documented in the extract README.
 
 ### Gate before Phase 6
 Waves B and C start only if the interviews show demand beyond Wave A. Otherwise go straight to Phase 7 and Phase 9.

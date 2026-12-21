@@ -18,7 +18,7 @@ export async function toDocx(doc: RenderedDocument): Promise<Uint8Array> {
     if (b.t === 'note') {
       return [new d.Paragraph({
         children: [new d.TextRun({ text: NOTE_LABEL[b.kind] + '. ', bold: true }), ...runs(b.inl)],
-        shading: { type: d.ShadingType.CLEAR, color: 'auto', fill: b.kind === 'info' ? 'EEF2F7' : 'FFF4CE' },
+        shading: { type: d.ShadingType.CLEAR, color: 'auto', fill: b.kind === 'info' ? 'EEF2F7' : b.kind === 'ai' ? 'EAF1FF' : 'FFF4CE' },
         spacing: { before: 120, after: 120 },
       })];
     }
