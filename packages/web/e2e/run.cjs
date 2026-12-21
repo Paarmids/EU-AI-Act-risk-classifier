@@ -123,6 +123,46 @@ const visible = page => page.$$eval('#stage-classify .q', qs => qs.length);
   const csvText = fs.readFileSync(await csv.path(), 'utf8');
   assert.equal(csvText.trim().split('\r\n').length, 1 + await page.$$eval('#systemList li', l => l.length));
 
+  // 10. Change tracking: review a system, issue a document, then change answers.
+  await page.selectOption('#examples', { label: 'Bank credit scoring' });
+  await page.waitForFunction(() => document.querySelector('#sysTitle').textContent === 'Retail credit scoring model' && /Not reviewed yet/.test(document.querySelector('#result .track')?.textContent ?? ''));
+  await page.click('#result [data-review]');
+  await page.waitForSelector('#tracking.track.ok');
+  const friaLi = '#result ul.docs li:has-text("Fundamental rights impact assessment") ';
+  await page.click(friaLi + '[data-preview]');
+  await page.waitForSelector('#docDialog[open]');
+  await page.click('#docIssue');
+  await page.waitForFunction(() => /still up to date/.test(document.querySelector('#docIssuedText').textContent));
+  const issuedText = await page.textContent('#docBody');
+  await page.click('#docClose');
+  assert.match(await page.textContent(friaLi + '.issued'), /^Issued /);
+  await page.fill('#in-dep\\.processes', 'Underwriting of consumer loans above EUR 5,000.');
+  await page.press('#in-dep\\.processes', 'Tab');  // the change event re-renders the result list
+  await page.waitForSelector(friaLi + '.needs');
+  assert.ok(await page.isVisible('#tracking.track.ok'), 'an answer that does not change the result does not raise the banner');
+  await page.click(friaLi + '[data-preview]');
+  await page.waitForSelector('#docDialog[open]');
+  assert.match(await page.textContent('#docIssuedText'), /needs review: Answers changed since it was issued/);
+  assert.match(await page.textContent('#docBody'), /Underwriting of consumer loans/);
+  await page.click('#docToggleIssued');
+  assert.match(await page.textContent('#docTitle'), /\(issued version\)$/);
+  assert.equal(await page.textContent('#docBody'), issuedText, 'the issued copy is unchanged');
+  assert.equal(await page.isVisible('#docIssue'), false);
+  const [issuedMd] = await Promise.all([page.waitForEvent('download'), page.click('#docMd')]);
+  assert.match(issuedMd.suggestedFilename(), /-fria-\d{4}-\d{2}-\d{2}-issued\.md$/);
+  assert.doesNotMatch(fs.readFileSync(await issuedMd.path(), 'utf8'), /Underwriting of consumer loans/);
+  await page.click('#docClose');
+  await page.selectOption('#in-scope\\.is_ai_system', 'false');
+  await page.waitForSelector('#tracking.banner');
+  const banner = await page.textContent('#tracking');
+  assert.match(banner, /From your answers/);
+  assert.match(banner, /Classification changed from High-risk AI system to/);
+  assert.doesNotMatch(banner, /From the law/);
+  await page.$eval('#tracking', el => el.scrollIntoView());
+  await page.screenshot({ path: process.env.TRACKSHOT || path.join(require('node:os').tmpdir(), 'cited-tracking.png') });
+  await page.click('#tracking [data-review]');
+  await page.waitForSelector('#tracking.track.ok');
+
   // 9. Optional AI pre-fill and drafting, against the real service with a stand-in model.
   if (process.env.PYTHON) {
     const { spawn } = require('node:child_process');

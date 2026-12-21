@@ -1,13 +1,13 @@
 // The Cited workspace UI. Plain DOM, no framework. All decisions come from the model
 // (questions.ts, workspace.ts), which comes from the engine and the catalog.
 import { plan, unansweredClassifierInputs, GROUPS, INPUT_BY_ID, type Plan, type Stage } from './model/questions.ts';
-import { activeSystem, addSystem, emptyWorkspace, importV1Json, mergedAnswers, removeSystem, selectSystem, setAnswer, setDraft, type Workspace } from './model/workspace.ts';
+import { activeSystem, addSystem, emptyWorkspace, importV1Json, markReviewed, mergedAnswers, recordIssued, removeSystem, selectSystem, setAnswer, setDraft, type SystemRecord, type Workspace } from './model/workspace.ts';
 import { normaliseServiceUrl, requestDraft, requestPrefill, SETTINGS_KEY, type PrefillResponse, type PrefillSource } from './model/prefill.ts';
 import { indexedDbStore, memoryStore, type Store } from './model/storage.ts';
 import { optionText, COUNTRIES } from '../../docgen/src/labels.ts';
 import { PRESETS } from './model/presets.ts';
 import { fmt } from '../../engine/src/engine.ts';
-import { hasTemplate, renderDocument, draftableSections, formatValue, toHtml, toMarkdown, toDocx, inventoryCsv, inventoryMarkdown, type RenderedDocument } from '../../docgen/src/index.ts';
+import { hasTemplate, renderDocument, draftableSections, formatValue, toHtml, toMarkdown, toDocx, inventoryCsv, inventoryMarkdown, makeBaseline, diffSystem, issueDocument, reviewDocument, type RenderedDocument, type Change } from '../../docgen/src/index.ts';
 import type { Answers, InputId, Wave } from '../../catalog/src/generated/types.ts';
 import type { ResolvedInput } from '../../catalog/src/load.ts';
 
@@ -135,20 +135,55 @@ function meter(ratio: number) {
   return `<span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Complete"><span style="width:${pct}%"></span></span><span class="pct">${pct}%</span>`;
 }
 
+const items = (cs: Change[]) => cs.map(c => `<li>${esc(c.text)}</li>`).join('');
+/** A list of changes; past `max`, the rest fold away so the first ones (tier first) stay readable. */
+const changeList = (cs: Change[], max = Infinity) => cs.length <= max
+  ? `<ul>${items(cs)}</ul>`
+  : `<ul>${items(cs.slice(0, max - 1))}</ul><details class="more"><summary>${cs.length - max + 1} more</summary><ul>${items(cs.slice(max - 1))}</ul></details>`;
+
+/** What changed since the user last reviewed this system: law and rules first, then their own answers. */
+function trackingPanel(s: SystemRecord, a: Answers): string {
+  const button = '<button type="button" class="link" data-review>Mark as reviewed</button>';
+  if (!s.reviewed) return `<p class="track">Not reviewed yet. ${button} to be told when a change in the law or in your answers changes this result.</p>`;
+  const c = diffSystem(s.reviewed, a, TODAY);
+  const versions = [c.rules && `rules ${c.rules.from} to ${c.rules.to}`, c.catalog && `questions ${c.catalog.from} to ${c.catalog.to}`].filter(Boolean).join(', ');
+  if (!c.any) {
+    return `<p class="track ok" id="tracking">Reviewed on ${esc(fmt(c.reviewed_on))}. ${versions ? `Updated since (${esc(versions)}), with no change for this system. ${button}` : 'The classification, obligations and documents are unchanged since.'}</p>`;
+  }
+  return `<section class="banner" id="tracking" role="status" aria-label="Changes since your review">
+    <strong>Changes since you reviewed this system on ${esc(fmt(c.reviewed_on))}</strong>
+    ${c.law.length ? `<h4>From the law or the rules${versions ? ` (${esc(versions)})` : ''}</h4>${changeList(c.law, 5)}` : ''}
+    ${c.answers.length ? `<h4>From your answers (${c.changed_inputs.length} changed)</h4>${changeList(c.answers, 5)}` : ''}
+    ${c.invalid.length ? `<h4>Answers to check</h4>${changeList(c.invalid)}` : ''}
+    <p>${button}</p>
+  </section>`;
+}
+
+/** The issued status of a document, if it was ever issued. */
+function issuedBadge(s: SystemRecord, docId: string, a: Answers): string {
+  const issued = s.issued?.[docId];
+  if (!issued) return '';
+  const r = reviewDocument(issued, a, s.drafts?.[docId]);
+  if (!r.needs_review) return `<small class="issued">Issued ${esc(fmt(issued.issued_on))}</small>`;
+  return `<details class="needs"><summary>Issued ${esc(fmt(issued.issued_on))}, needs review</summary>${changeList(r.changes)}</details>`;
+}
+
 function renderResult(p: Plan, a: Answers) {
   const r = p.result;
+  const sys = activeSystem(ws)!;
   const missingClassifier = unansweredClassifierInputs(a, p);
   const label = (id: string) => INPUT_BY_ID.get(id as InputId)?.label ?? id;
   const waveName: Record<string, string> = { A: 'Deployer and SME documents', B: 'Provider pack', C: 'GPAI model documents' };
   const docsByWave = (['A', 'B', 'C'] as const).map(w => [w, p.documents.filter(d => d.wave === w)] as const).filter(([, ds]) => ds.length);
   $('result').innerHTML = `
     <div class="tier t-${r.tier}"><span>${esc(r.tier_name)}</span>${r.art63_exempt ? '<em>Art. 6(3) exemption claimed</em>' : ''}${r.gpai !== 'none' ? '<em>GPAI model obligations</em>' : ''}</div>
+    ${trackingPanel(sys, a)}
     ${missingClassifier.length ? `<p class="assume">${missingClassifier.length} classification question${missingClassifier.length === 1 ? ' is' : 's are'} still unanswered, so this result assumes the usual answer. <a href="#q-${esc(missingClassifier[0])}" data-jump="${esc(missingClassifier[0])}">Go to the first one</a></p>` : ''}
     <h3>Documents</h3>
     ${docsByWave.map(([w, ds]) => `<h4>${esc(waveName[w])}</h4><ul class="docs">${ds.map(doc => {
       const c = p.completeness.get(doc.id)!;
       const tools = hasTemplate(doc.id) ? `<div class="dtools"><button type="button" class="link" data-preview="${esc(doc.id)}">Preview</button><button type="button" class="link" data-download="${esc(doc.id)}" data-format="md">Markdown</button><button type="button" class="link" data-download="${esc(doc.id)}" data-format="docx">Word</button></div>` : '<small class="soon">Template coming in a later release</small>';
-      return `<li><div class="drow"><strong>${esc(doc.title)}</strong>${meter(c.ratio)}</div>${tools}<small class="because">${doc.because === 'always' ? 'Needed for every system' : doc.because.startsWith('Art.') ? 'Required by ' + esc(doc.because) : 'Applies because of your answers'}</small>${c.missing.length ? `<details><summary>${c.missing.length} missing</summary><ul class="missing">${c.missing.map(id => `<li><a href="#q-${esc(id)}" data-jump="${esc(id)}">${esc(label(id))}</a></li>`).join('')}</ul></details>` : ''}</li>`;
+      return `<li><div class="drow"><strong>${esc(doc.title)}</strong>${meter(c.ratio)}</div>${tools}${issuedBadge(sys, doc.id, a)}<small class="because">${doc.because === 'always' ? 'Needed for every system' : doc.because.startsWith('Art.') ? 'Required by ' + esc(doc.because) : 'Applies because of your answers'}</small>${c.missing.length ? `<details><summary>${c.missing.length} missing</summary><ul class="missing">${c.missing.map(id => `<li><a href="#q-${esc(id)}" data-jump="${esc(id)}">${esc(label(id))}</a></li>`).join('')}</ul></details>` : ''}</li>`;
     }).join('')}</ul>`).join('')}
     <h3>Why</h3>
     <ul class="why">${(r.reasons.length ? r.reasons : [{ text: 'None of the prohibited, high-risk or transparency triggers apply.', ref: 'Art. 95' }]).map(x => `<li>${esc(x.text)} <span class="ref">${esc(x.ref)}</span></li>`).join('')}</ul>
@@ -213,9 +248,11 @@ function download(name: string, data: BlobPart, type: string) {
 }
 const slug = (s: unknown) => String(s || 'system').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'system';
 
+let showIssued = false;
 function currentDocument(id: string): RenderedDocument | null {
   const s = activeSystem(ws);
   if (!s || !current) return null;
+  if (showIssued && s.issued?.[id]) return s.issued[id].rendered;
   return renderDocument(id, mergedAnswers(ws, s.id), current.result, TODAY, s.drafts?.[id]);
 }
 
@@ -223,7 +260,8 @@ async function downloadDocument(id: string, format: 'md' | 'docx') {
   const doc = currentDocument(id);
   if (!doc) return;
   const s = activeSystem(ws)!;
-  const name = `${slug((mergedAnswers(ws, s.id) as Record<string, unknown>)['sys.name'])}-${id}-${TODAY}.${format}`;
+  const date = showIssued && s.issued?.[id] ? s.issued[id].issued_on : TODAY;
+  const name = `${slug((mergedAnswers(ws, s.id) as Record<string, unknown>)['sys.name'])}-${id}-${date}${showIssued ? '-issued' : ''}.${format}`;
   if (format === 'md') return download(name, toMarkdown(doc), 'text/markdown');
   status('Preparing the Word file\u2026');
   try {
@@ -236,16 +274,38 @@ async function downloadDocument(id: string, format: 'md' | 'docx') {
 
 let previewId = '';
 function preview(id: string) {
+  const s = activeSystem(ws);
+  const issued = s?.issued?.[id];
+  if (previewId !== id || !issued) showIssued = false;
   const doc = currentDocument(id);
-  if (!doc) return;
+  if (!doc || !s) return;
   previewId = id;
-  $('docTitle').textContent = doc.title;
-  $('docMissing').textContent = doc.meta.missing.length ? `${doc.meta.missing.length} answer${doc.meta.missing.length === 1 ? ' is' : 's are'} still missing and marked in the text.` : 'Every answer this document needs is filled in.';
+  $('docTitle').textContent = doc.title + (showIssued ? ' (issued version)' : '');
+  $('docMissing').textContent = showIssued
+    ? `This is the copy recorded as issued on ${fmt(issued!.issued_on)}. It does not change when the law, the template or your answers do.`
+    : doc.meta.missing.length ? `${doc.meta.missing.length} answer${doc.meta.missing.length === 1 ? ' is' : 's are'} still missing and marked in the text.` : 'Every answer this document needs is filled in.';
   $('docBody').innerHTML = toHtml(doc);
-  $('docDraft').hidden = !serviceUrl || !draftableSections(id).length;
-  $('docUndraft').hidden = !doc.meta.ai_drafted.length;
+  $('docIssued').hidden = !issued;
+  if (issued) {
+    const r = reviewDocument(issued, mergedAnswers(ws, s.id), s.drafts?.[id]);
+    $('docIssuedText').textContent = `Issued ${fmt(issued.issued_on)}${r.needs_review ? `; needs review: ${r.changes.map(c => c.text).join(' ')}` : '; still up to date.'}`;
+    $('docToggleIssued').textContent = showIssued ? 'Show the current version' : 'Show the issued version';
+  }
+  $('docIssue').hidden = showIssued;
+  $('docDraft').hidden = showIssued || !serviceUrl || !draftableSections(id).length;
+  $('docUndraft').hidden = showIssued || !doc.meta.ai_drafted.length;
   const dlg = $<HTMLDialogElement>('docDialog');
   if (!dlg.open) dlg.showModal();
+}
+
+function issueCurrentDocument() {
+  const s = activeSystem(ws);
+  if (!s || !current || showIssued) return;
+  const a = mergedAnswers(ws, s.id);
+  const replacing = !!s.issued?.[previewId];
+  commit(recordIssued(ws, s.id, previewId, issueDocument(previewId, a, current.result, TODAY, s.drafts?.[previewId])));
+  status(replacing ? 'Issued copy replaced with this version.' : 'Recorded as issued. You will be told if it needs review.');
+  preview(previewId);
 }
 
 // ---- AI pre-fill and drafting (optional) -------------------------------------------
@@ -386,6 +446,11 @@ function wire() {
     const t = e.target as HTMLElement;
     const j = t.closest<HTMLElement>('[data-jump]');
     if (j) { e.preventDefault(); jumpTo(j.dataset.jump!); return; }
+    if (t.closest('[data-review]')) {
+      const s = activeSystem(ws);
+      if (s) { commit(markReviewed(ws, s.id, makeBaseline(mergedAnswers(ws, s.id), TODAY))); status('Marked as reviewed.'); }
+      return;
+    }
     const p = t.closest<HTMLElement>('[data-preview]');
     if (p) { preview(p.dataset.preview!); return; }
     const dl = t.closest<HTMLElement>('[data-download]');
@@ -445,8 +510,11 @@ function wire() {
   $('prefillClose').addEventListener('click', () => { prefillAbort?.abort(); $<HTMLDialogElement>('prefillDialog').close(); });
   $('docDraft').addEventListener('click', draftCurrentDocument);
   $('docUndraft').addEventListener('click', removeDrafts);
+  $('docIssue').addEventListener('click', issueCurrentDocument);
+  $('docToggleIssued').addEventListener('click', () => { showIssued = !showIssued; preview(previewId); });
   const docDlg = $<HTMLDialogElement>('docDialog');
   $('docClose').addEventListener('click', () => docDlg.close());
+  docDlg.addEventListener('close', () => { showIssued = false; });
   $('docMd').addEventListener('click', () => downloadDocument(previewId, 'md'));
   $('docDocx').addEventListener('click', () => downloadDocument(previewId, 'docx'));
   const dlg = $<HTMLDialogElement>('importDialog');

@@ -220,9 +220,17 @@ Waves B and C start only if the interviews show demand beyond Wave A. Otherwise 
 - Success: the CV screening preset produces a complete provider pack with meters.
 
 ### Phase 7: Change tracking (week 14)
-- [ ] `rules_version`, `catalog_version` and template `structure_version` stored with each saved system and document; `diff()` per system and per document.
-- [ ] Banner: "Art. 9 moved to 2 Dec 2027", "FRIA template updated: 2 new questions".
+- [x] `rules_version`, `catalog_version` and template `structure_version` stored with each saved system and document; `diff()` per system and per document (`packages/docgen/src/changes.ts`: `diffSystem`, `reviewDocument`).
+- [x] Banner: "Art. 9 moved to 2 Dec 2027", "FRIA template updated: 2 new questions".
 - Success: swapping in the final Commission FRIA template marks affected FRIAs as needing review, without changing their text.
+- Done 2026-12-21: 366 JS tests (18 new for change tracking, including the success case) and e2e step 10 (review, issue, change answers, view the issued copy).
+- Decisions made in Phase 7:
+  - "Saved" means an explicit act by the user: *Mark as reviewed* for a system, *Record as issued* for a document. Downloads do not issue a document, so drafts can be downloaded freely.
+  - The review stores the answers as well as the result. Classifying the reviewed answers again under today's rules separates law changes from the user's own changes without keeping old copies of `rules.yaml`.
+  - Obligations are compared by reference and role, using their start dates, not their "applies now" labels, so the passing of time alone raises nothing.
+  - `structure_version` lives in the document catalog next to `structure`, and the schema requires the two together (FRIA `commission-draft-2026-11`, Annex IV `annex-iv-2024`, GPAI summary `commission-2025-07`). Sections are also compared by a hash of their source, so a reworded section is caught even without a version bump. `catalog_version` is now 0.5.0.
+  - An issued document keeps its rendered blocks, so the issued copy can still be previewed and downloaded as Markdown or Word. Only the last issued copy per document is kept.
+  - A document needs review only when something it uses changed: its template, structure, required questions, its own inputs, or (for documents that print it) the classification. A catch-all regenerates it as of the issue date and compares the text.
 
 ### Phase 8: Wave C GPAI and MCP (weeks 15-16)
 - [ ] Templates: gpai_training_summary (three sections), gpai_tech_doc (Annex XI), gpai_downstream_info (Annex XII), gpai_copyright_policy.

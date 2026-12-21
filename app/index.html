@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cited workspace (beta): EU AI Act inventory and documents</title>
 <meta name="description" content="Keep an inventory of your AI systems, classify each under the EU AI Act, and see which compliance documents apply and what is still missing. Everything stays in your browser.">
-  <script type="module" crossorigin src="./assets/index-DA4kMitv.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CDl_bXEB.css">
+  <script type="module" crossorigin src="./assets/index-Bm_8yqoR.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DYEgtRIB.css">
 </head>
 <body>
 <header class="top">
@@ -117,12 +117,14 @@
     <div class="dialogActions">
       <button type="button" id="docDraft" hidden>Draft with AI</button>
       <button type="button" id="docUndraft" hidden>Remove AI drafts</button>
+      <button type="button" id="docIssue">Record as issued</button>
       <button type="button" id="docMd">Download Markdown</button>
       <button type="button" id="docDocx">Download Word</button>
       <button type="button" id="docClose">Close</button>
     </div>
   </div>
   <p id="docMissing" class="assume"></p>
+  <p id="docIssued" class="issuedInfo" hidden><span id="docIssuedText"></span> <button type="button" class="link" id="docToggleIssued"></button></p>
   <article id="docBody" class="docBody"></article>
 </dialog>
 

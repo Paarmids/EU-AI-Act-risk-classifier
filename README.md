@@ -73,6 +73,7 @@ Legal modelling decisions are recorded in `docs/solutions/legal-modelling/`.
 - Each applicable document shows a completeness meter, with links to the questions still missing.
 - JSON exports from the quick classifier can be imported as systems, and the whole workspace can be exported as a file.
 - Each document with a template can be previewed and downloaded as Markdown or Word. Unanswered inputs appear in the text as **[Missing: ...]**, so a document is usable as a checklist before it is complete. The inventory of all systems exports as CSV or Markdown.
+- **Change tracking.** *Mark as reviewed* records a system's classification, obligations with their dates, and documents. A banner then lists what has changed since, split into changes from the law or the rules ("Art. 9 now applies from 2 Dec 2027, was 2 Aug 2026") and changes from your own answers. *Record as issued* keeps a copy of a document exactly as issued. When its template, its official structure (such as a final Commission FRIA template), its questions, or the answers it uses change, the document is marked *needs review* with the reasons, and the issued copy can still be viewed and downloaded unchanged.
 
 ### Documents
 
@@ -114,7 +115,7 @@ Needs Node 22.18 or later (it runs TypeScript files directly).
 
 ```bash
 npm ci          # dev tooling only; the page itself has no dependencies
-npm test        # 348 tests across the six packages
+npm test        # 366 tests across the six packages
 npm run build   # rules, catalogs, index.html, then app/
 npm run e2e     # drives the built workspace in Chromium (needs Playwright installed;
                 # with PYTHON set, also pre-fill against a fake model)
@@ -135,6 +136,7 @@ GitHub Pages serves the `main` branch root. `index.html` is the whole app.
 - `packages/engine/tests/documents.test.ts`: which documents apply in each example, and how completeness is counted.
 - `packages/catalog` and `packages/rules`: schema checks, including deliberately broken catalogs and rules that must be rejected.
 - `packages/docgen/test`: every Wave A document rendered for a blank system, each example and a fully answered system; no reference outside `rules.yaml`; nothing missing when everything is answered; escaping of user text; the Word file's contents; the inventory CSV (including formula injection); and templates that must be rejected.
+- `packages/docgen/test/changes.test.ts`: change tracking: law changes kept apart from answer changes, moved dates, answers the catalog no longer accepts, and documents flagged for review (including a swapped-in final FRIA template) with their issued text unchanged.
 - `packages/engine/tests/citations.test.ts`: every reference the engine can emit is in `rules.yaml`.
 - `packages/web/test`: which questions the workspace asks and when, organisation answers shared across systems, importing classifier exports, storage, and the checks on pre-fill replies and service addresses.
 - `packages/extract/tests`: the pre-fill service with a fake model: catalog-generated validation, dropped proposals and quote checks, refusals and API errors, the HTTP API, drafting only from a document's declared inputs, and the article references shared with the TypeScript side.

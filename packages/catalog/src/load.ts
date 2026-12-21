@@ -47,6 +47,8 @@ export interface Document {
   applies_when?: string;
   inputs?: { required: string[]; optional?: string[] };
   structure?: string[];
+  /** Names the official structure the sections follow, so a new version can be detected. Set with structure. */
+  structure_version?: string;
   note?: string;
 }
 

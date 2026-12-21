@@ -25,6 +25,8 @@ export interface CompiledTemplate {
   id: string;
   title: string;
   template_version: string;
+  /** The official structure the sections follow (from the catalog), or null. */
+  structure_version: string | null;
   reviewed_on: string | null;
   /** The template reads the engine result, so classifier inputs need no field tags. */
   uses_result: boolean;

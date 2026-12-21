@@ -13,7 +13,7 @@
 # inputs.required counts towards the completeness meter; inputs.optional does not.
 # reviewed: 2026-12-21
 
-catalog_version: 0.4.0
+catalog_version: 0.5.0
 
 waves:
   A: SME deployers and small providers (build first)
@@ -124,6 +124,7 @@ documents:
       required: [org.name, sys.name, sys.intended_purpose, dep.processes, dep.period_frequency, people.categories, risk.items, ov.who, mit.measures, mit.complaints]
       optional: [priv.existing_dpia]
     structure: [processes, period_frequency, affected_categories, risks_of_harm, human_oversight, measures_if_materialised]
+    structure_version: commission-draft-2026-11
     seen_at: [Credo AI deployer pack]
     wave: A
     note: Track the final Commission template; draft consultation closes 15 Jan 2027.
@@ -208,6 +209,7 @@ documents:
       required: [sys.name, sys.description, sys.intended_purpose, sys.models, sys.datasets, sys.markets, tech.data_governance, tech.accuracy_metrics, tech.robustness_security, tech.logging, tech.compute_lifetime, conf.standards, ops.pmm_data, risk.items]
       optional: [sys.vendor, sys.agents, sys.product, tech.training_runs]
     structure: [general_description, elements_and_development, monitoring_functioning_control, performance_metrics, risk_management, lifecycle_changes, standards_applied, declaration_copy, post_market_plan]
+    structure_version: annex-iv-2024
     seen_at: [trail, Modulos, Credo AI documentation pack]
     wave: B
 
@@ -310,6 +312,7 @@ documents:
     inputs:
       required: [org.name, sys.models, gpai.data_sources, gpai.tdm_optout, gpai.illegal_content]
     structure: [general_information, list_of_data_sources, data_processing_aspects]
+    structure_version: commission-2025-07
     seen_at: [none_public]
     wave: C
 

@@ -6,6 +6,7 @@ import { V1_KEYS } from '../../../engine/src/v1-adapter.ts';
 import type { Answers, InputId } from '../../../catalog/src/generated/types.ts';
 import { INPUT_BY_ID } from './questions.ts';
 import type { SectionDraft } from '../../../docgen/src/render.ts';
+import type { IssuedDocument, SystemBaseline } from '../../../docgen/src/changes.ts';
 
 export const WORKSPACE_SCHEMA = 1;
 
@@ -17,6 +18,10 @@ export interface SystemRecord {
   updated: string;
   /** AI drafts of document sections, by document id, then section id. Optional: older workspaces have none. */
   drafts?: Record<string, Record<string, SectionDraft>>;
+  /** What the user last reviewed, to report what changed since. Optional: older workspaces have none. */
+  reviewed?: SystemBaseline;
+  /** The last issued copy of each document, by document id. Its text is never changed. */
+  issued?: Record<string, IssuedDocument>;
 }
 
 export interface Workspace {
@@ -104,6 +109,24 @@ export function setDraft(ws: Workspace, systemId: string, documentId: string, se
       const drafts = { ...(s.drafts ?? {}), [documentId]: doc };
       if (!Object.keys(doc).length) delete drafts[documentId];
       return { ...s, drafts, updated: now() };
+    }),
+  };
+}
+
+/** Records what the user has reviewed for a system (from makeBaseline). */
+export function markReviewed(ws: Workspace, systemId: string, baseline: SystemBaseline): Workspace {
+  return { ...ws, systems: ws.systems.map(s => (s.id === systemId ? { ...s, reviewed: baseline } : s)) };
+}
+
+/** Stores (or, with null, removes) the issued copy of a document. A new issue replaces the last one. */
+export function recordIssued(ws: Workspace, systemId: string, documentId: string, issued: IssuedDocument | null): Workspace {
+  return {
+    ...ws,
+    systems: ws.systems.map(s => {
+      if (s.id !== systemId) return s;
+      const all = { ...(s.issued ?? {}) };
+      if (issued) all[documentId] = issued; else delete all[documentId];
+      return { ...s, issued: all };
     }),
   };
 }

@@ -29,3 +29,5 @@ export { toDocx } from './docx.ts';
 export { inventoryCsv, inventoryMarkdown } from './inventory.ts';
 export type { InventoryEntry } from './inventory.ts';
 export type { CompiledTemplate, Section, SectionKind } from './template.ts';
+export { makeBaseline, diffSystem, diffResults, snapshotResult, issueDocument, reviewDocument, CURRENT } from './changes.ts';
+export type { SystemBaseline, SystemChanges, IssuedDocument, DocumentReview, Change, TrackEnv } from './changes.ts';

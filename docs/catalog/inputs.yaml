@@ -11,7 +11,7 @@
 #   ask_when    Expression (grammar: packages/catalog/README.md). The input is only
 #               asked, and only counts towards completeness, when this holds.
 
-catalog_version: 0.4.0
+catalog_version: 0.5.0
 
 groups:
   - id: org

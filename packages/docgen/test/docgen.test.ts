@@ -194,7 +194,7 @@ describe('inventory export', () => {
 
 describe('checkTemplate rejects', () => {
   const base = (body: string, id = 'notice_chatbot', extra: Partial<CompiledTemplate> = {}): CompiledTemplate =>
-    ({ id, title: 'x', template_version: '0.1.0', reviewed_on: null, uses_result: false, sections: [{ id: 's', kind: 'fixed', body }], ...extra });
+    ({ id, title: 'x', template_version: '0.1.0', structure_version: null, reviewed_on: null, uses_result: false, sections: [{ id: 's', kind: 'fixed', body }], ...extra });
   const ok = '{{field sys.name}} {{field org.name}}\n';
   const errs = (t: CompiledTemplate) => checkTemplate(t, envFor(t.id)).join('\n');
   test.each<[string, CompiledTemplate, RegExp]>([

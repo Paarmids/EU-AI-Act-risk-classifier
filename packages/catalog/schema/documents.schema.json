@@ -25,6 +25,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["id", "title", "legal_basis", "author", "wave", "seen_at"],
+        "dependencies": { "structure": ["structure_version"], "structure_version": ["structure"] },
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
           "title": { "type": "string", "minLength": 1 },
@@ -44,6 +45,7 @@
             }
           },
           "structure": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z0-9_]+$" } },
+          "structure_version": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$" },
           "note": { "type": "string" }
         },
         "if": { "properties": { "wave": { "const": "later" } } },

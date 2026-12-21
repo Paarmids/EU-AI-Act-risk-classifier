@@ -72,6 +72,7 @@ describe('the loader rejects', () => {
     ['an enum without options', r => { delete input(r, 'org.size').options; }, /must match exactly one schema/],
     ['an options_ref that does not exist', r => { input(r, 'hr.annex_iii').options_ref = 'rules.nothing'; }, /options_ref "rules.nothing" not found/],
     ['a document with no required inputs', r => { doc(r, 'fria').inputs!.required = []; }, /document fria: no required inputs/],
+    ['a structure without a structure_version', r => { delete doc(r, 'fria').structure_version; }, /must have property structure_version/],
     ['mismatched catalog versions', r => { r.documents.catalog_version = '9.9.9'; }, /catalog_version differs/],
     ['an unknown field', r => { (input(r, 'sys.name') as unknown as Record<string, unknown>).per_system = true; }, /must NOT have additional properties/],
   ])('%s', (_name, mutate, msg) => {

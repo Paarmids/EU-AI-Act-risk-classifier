@@ -134,3 +134,17 @@ dialog::backdrop { background: rgba(20, 24, 32, 0.45); }
 .docBody .note.ai { background: #eef3ff; border-left-color: var(--blue); }
 .docBody .ai { background: #f5f8ff; }
 .error:empty { min-height: 0; margin: 0; }
+
+/* change tracking */
+.track { font-size: 14px; color: var(--mute); margin: 8px 0; }
+.track.ok::before { content: '\2713  '; color: #1a7f37; }
+.banner { border: 1px solid #d4a72c; background: #fff8e1; border-radius: 6px; padding: 10px 12px; margin: 10px 0; font-size: 14px; }
+.banner h4 { margin: 10px 0 4px; font-size: 13px; }
+.banner ul { margin: 0; padding-left: 18px; }
+.banner p { margin: 8px 0 0; }
+.issued { display: block; color: #1a7f37; font-size: 12px; }
+.needs { font-size: 12px; color: var(--amber); }
+.needs summary { cursor: pointer; font-weight: 600; }
+.needs ul { margin: 4px 0; padding-left: 18px; }
+.issuedInfo { margin: 8px 20px 0; font-size: 13px; color: var(--mute); }
+.banner .more summary { cursor: pointer; margin: 4px 0 0 18px; }

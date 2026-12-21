@@ -4,6 +4,7 @@
       "id": "classification_report",
       "title": "Classification report with reasoning",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": true,
       "sections": [
@@ -38,6 +39,7 @@
       "id": "ai_inventory",
       "title": "AI inventory (register of systems)",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": true,
       "sections": [
@@ -67,6 +69,7 @@
       "id": "art6_4_assessment",
       "title": "Art. 6(4) not-high-risk assessment",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": false,
       "sections": [
@@ -121,6 +124,7 @@
       "id": "registration_simplified",
       "title": "Simplified EU database registration of an Art. 6(3) system",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": false,
       "sections": [
@@ -155,6 +159,7 @@
       "id": "notice_chatbot",
       "title": "Chatbot disclosure notice",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": false,
       "sections": [
@@ -189,6 +194,7 @@
       "id": "statement_synthetic_marking",
       "title": "Synthetic content marking statement",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": false,
       "sections": [
@@ -223,6 +229,7 @@
       "id": "notice_emotion_biometric",
       "title": "Emotion recognition or biometric categorisation notice",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": false,
       "sections": [
@@ -257,6 +264,7 @@
       "id": "disclosure_deepfake_text",
       "title": "Deepfake and public-interest text disclosure",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": false,
       "sections": [
@@ -291,6 +299,7 @@
       "id": "ai_literacy_plan",
       "title": "AI literacy plan and training record",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": false,
       "sections": [
@@ -330,6 +339,7 @@
       "id": "fria",
       "title": "Fundamental rights impact assessment",
       "template_version": "0.1.0",
+      "structure_version": "commission-draft-2026-11",
       "reviewed_on": null,
       "uses_result": false,
       "sections": [
@@ -394,6 +404,7 @@
       "id": "fria_notification",
       "title": "FRIA notification to the market surveillance authority",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": false,
       "sections": [
@@ -423,6 +434,7 @@
       "id": "dpia_linked",
       "title": "DPIA linked to the FRIA",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": false,
       "sections": [
@@ -462,6 +474,7 @@
       "id": "notice_workers",
       "title": "Worker information notice",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": false,
       "sections": [
@@ -486,6 +499,7 @@
       "id": "notice_affected_persons",
       "title": "Notice to affected persons",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": true,
       "sections": [
@@ -510,6 +524,7 @@
       "id": "decision_explanation",
       "title": "Individual decision explanation (response template)",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": false,
       "sections": [
@@ -534,6 +549,7 @@
       "id": "oversight_record",
       "title": "Human oversight assignment record",
       "template_version": "0.1.0",
+      "structure_version": null,
       "reviewed_on": null,
       "uses_result": false,
       "sections": [

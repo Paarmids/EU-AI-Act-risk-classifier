@@ -47,3 +47,26 @@ of citing it, cites an article missing from the registry, uses an input the docu
 does not list in the catalog, never shows a required input, or (for the FRIA) breaks
 the catalog's section order. The tests also render every template for the examples and
 fail on any reference in the output that `rules.yaml` does not know.
+
+## Change tracking
+
+`src/changes.ts` keeps two kinds of snapshot, stored with each system in the workspace:
+
+- **A review** (`makeBaseline`): the answers, the classification, every obligation with
+  its start date, the applicable documents, and the rules and catalog versions.
+- **An issued document** (`issueDocument`): the rendered document, which is never changed
+  afterwards, with its template version, the catalog's `structure_version` (for documents
+  that follow an official structure, such as the FRIA), a hash of each section's source,
+  the required inputs, the answers and the classification.
+
+`diffSystem` compares a review with today. It classifies the reviewed answers again under
+the current rules, so it can tell changes caused by the law or the rules ("Art. 9 now
+applies from 2 Dec 2027, was 2 Aug 2026") from changes caused by the user's answers.
+It also flags answers the catalog no longer accepts.
+
+`reviewDocument` says whether an issued document needs review and why: a new structure
+version, a new template version, sections added, removed or reworded, new required
+questions, changed answers, a changed classification (for documents that print it), or,
+failing all of those, text that would come out differently if generated again on the
+issue date. Swapping in the final Commission FRIA template is tested this way: the issued
+FRIA is flagged with each reason, and its stored text does not change.

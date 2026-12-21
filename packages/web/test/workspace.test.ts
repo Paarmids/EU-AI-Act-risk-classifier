@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { addSystem, emptyWorkspace, importV1Json, isWorkspace, mergedAnswers, removeSystem, selectSystem, setAnswer, splitByScope } from '../src/model/workspace.ts';
+import { addSystem, emptyWorkspace, importV1Json, isWorkspace, markReviewed, mergedAnswers, recordIssued, removeSystem, selectSystem, setAnswer, splitByScope } from '../src/model/workspace.ts';
+import { diffSystem, issueDocument, makeBaseline, reviewDocument } from '../../docgen/src/changes.ts';
+import { classify } from '../../engine/src/engine.ts';
 import { memoryStore } from '../src/model/storage.ts';
 
 describe('workspace', () => {
@@ -88,5 +90,31 @@ describe('storage', () => {
     expect(back).toEqual(ws);
     expect(isWorkspace(back)).toBe(true);
     expect(isWorkspace({ schema: 2 })).toBe(false);
+  });
+});
+
+describe('change tracking in the workspace', () => {
+  test('a review and an issued document are stored per system, survive storage, and report changes', async () => {
+    const today = '2026-12-21';
+    let { ws, id } = addSystem(emptyWorkspace(), { 'sys.name': 'Screener', 'org.roles': ['provider'], 'hr.annex_iii': ['emp_recruit'] });
+    const answers = mergedAnswers(ws, id);
+    ws = markReviewed(ws, id, makeBaseline(answers, today));
+    ws = recordIssued(ws, id, 'classification_report', issueDocument('classification_report', answers, classify(answers, today), today));
+    const s = memoryStore();
+    await s.save(ws);
+    ws = await s.load();
+    expect(isWorkspace(ws)).toBe(true);
+    const rec = ws.systems[0];
+    expect(diffSystem(rec.reviewed!, mergedAnswers(ws, id), today).any).toBe(false);
+
+    ws = setAnswer(ws, id, 'hr.annex_iii', undefined);
+    const now = mergedAnswers(ws, id);
+    const c = diffSystem(ws.systems[0].reviewed!, now, today);
+    expect(c.law).toEqual([]);
+    expect(c.answers[0].kind).toBe('tier');
+    expect(reviewDocument(ws.systems[0].issued!.classification_report, now, undefined).needs_review).toBe(true);
+
+    ws = recordIssued(ws, id, 'classification_report', null);
+    expect(ws.systems[0].issued).toEqual({});
   });
 });

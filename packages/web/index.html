@@ -116,12 +116,14 @@
     <div class="dialogActions">
       <button type="button" id="docDraft" hidden>Draft with AI</button>
       <button type="button" id="docUndraft" hidden>Remove AI drafts</button>
+      <button type="button" id="docIssue">Record as issued</button>
       <button type="button" id="docMd">Download Markdown</button>
       <button type="button" id="docDocx">Download Word</button>
       <button type="button" id="docClose">Close</button>
     </div>
   </div>
   <p id="docMissing" class="assume"></p>
+  <p id="docIssued" class="issuedInfo" hidden><span id="docIssuedText"></span> <button type="button" class="link" id="docToggleIssued"></button></p>
   <article id="docBody" class="docBody"></article>
 </dialog>
 

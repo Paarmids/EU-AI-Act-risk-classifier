@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.4.0",
+  "catalog_version": "0.5.0",
   "waves": {
     "A": "SME deployers and small providers (build first)",
     "B": "High-risk providers",
@@ -285,6 +285,7 @@
         "human_oversight",
         "measures_if_materialised"
       ],
+      "structure_version": "commission-draft-2026-11",
       "seen_at": [
         "Credo AI deployer pack"
       ],
@@ -502,6 +503,7 @@
         "declaration_copy",
         "post_market_plan"
       ],
+      "structure_version": "annex-iv-2024",
       "seen_at": [
         "trail",
         "Modulos",
@@ -755,6 +757,7 @@
         "list_of_data_sources",
         "data_processing_aspects"
       ],
+      "structure_version": "commission-2025-07",
       "seen_at": [
         "none_public"
       ],

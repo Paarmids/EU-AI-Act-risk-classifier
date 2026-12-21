@@ -26,6 +26,7 @@ export function readTemplate(src: string, file = 'template'): CompiledTemplate {
     id: String(fm.id),
     title: doc.title,
     template_version: String(fm.template_version),
+    structure_version: doc.structure_version ?? null,
     reviewed_on: fm.reviewed_on === null ? null : String(fm.reviewed_on),
     uses_result: fm.uses_result === true,
     sections: splitSections(m[2]),
