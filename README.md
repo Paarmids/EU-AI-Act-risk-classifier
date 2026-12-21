@@ -42,21 +42,32 @@ flowchart TD
   H & L & M & G --> O[Obligations by role and date<br/>+ GPAI overlay, Art. 51-55]
 ```
 
-The engine (`packages/engine/src/engine.js`) is a **pure, deterministic function**: `classify(answers, today)` returns the tier, reasons, obligations and notes. It uses no language model, so the same input always gives the same, auditable output. The rules sit in data tables (prohibited practices, Annex III, Art. 6(3) conditions, Art. 50 duties), so a legal update is a data change, not a rewrite.
+The engine (`packages/engine/src/engine.ts`) is a **pure, deterministic function**: `classify(answers, today)` returns the tier, reasons, obligations and notes. It uses no language model, so the same input always gives the same, auditable output. The legal tables (prohibited practices, Annex III, Art. 6(3) conditions, Art. 50 duties) and the application dates sit in `packages/rules/rules.yaml`, each entry with its source and the date it applies from, so a legal update is a data change, not a rewrite.
+
+The engine also works out which compliance documents apply to a system (`applicableDocuments`) and how complete each one is (`completeness`). A document applies when the engine emits the obligation behind it, so the obligation list and the document list cannot disagree.
 
 The input and document catalogs in `docs/catalog/` are validated and compiled by `packages/catalog` (see its README for the schema and the expression language).
 
-The page (`src/index.src.html`) is plain HTML, CSS and JavaScript with no framework. `build.js` inlines the engine to produce a single self-contained `index.html` that runs anywhere, including GitHub Pages. Answers never leave the browser.
+The page (`packages/classic/index.src.html`) is plain HTML, CSS and JavaScript with no framework. Its build bundles the engine and rules into the page to produce a single self-contained `index.html` that runs anywhere, including GitHub Pages. Answers never leave the browser.
+
+| Package | What it holds |
+| --- | --- |
+| `packages/rules` | `rules.yaml`, its schema and checks |
+| `packages/catalog` | The input and document catalogs: schemas, loader, expression language, generated types |
+| `packages/engine` | `classify`, document applicability and completeness, and the adapter for v1 answers |
+| `packages/classic` | The free single-page classifier |
+
+Legal modelling decisions are recorded in `docs/solutions/legal-modelling/`.
 
 ## Legal coverage
 
 | Area | Articles |
 |---|---|
-| Scope and exclusions | Art. 2(1), 2(3), 2(6), 2(10), 2(12), 3(1) |
+| Scope and exclusions | Art. 2(1), 2(3), 2(4), 2(6), 2(10), 2(12), 3(1) |
 | Prohibited practices | Art. 5(1)(a)-(h), plus the nudifier and CSAM bans added by Reg. 2026/1744 (from 2 Dec 2026) |
 | High-risk classification | Art. 6(1)-(4), Annex I (Sections A and B), Annex III |
 | Provider duties | Art. 9-17, 22, 43, 47-49, 72-73 |
-| Deployer duties | Art. 25, 26, 27 (FRIA), 49(3), 86 |
+| Deployer duties | Art. 25(1) (becoming the provider), 26, 27 (FRIA), 49(3), 86 |
 | Transparency | Art. 50(1)-(4) |
 | GPAI models | Art. 51, 53, 54, 55, 56 |
 | AI literacy | Art. 4 (as revised by the Omnibus) |
@@ -71,22 +82,26 @@ Needs Node 22.18 or later (it runs TypeScript files directly).
 
 ```bash
 npm ci          # dev tooling only; the page itself has no dependencies
-npm test        # 20 tests covering every tier and the main edge cases
-npm run build   # writes index.html
+npm test        # 130 tests across the four packages
+npm run build   # rules, catalogs, then index.html
 open index.html # or serve the folder with any static server
 ```
 
-CI (`.github/workflows/ci.yml`) runs the tests, the type check and the build on every push, and fails if the committed `index.html` is out of date.
+CI (`.github/workflows/ci.yml`) runs the tests, the type check and the build on every push, and fails if the committed `index.html` or any generated file is out of date.
 
 GitHub Pages serves the `main` branch root. `index.html` is the whole app.
 
 ## Tests
 
-`packages/engine/tests/engine.test.js` uses Node's built-in test runner, with no dependencies. It covers the scope exclusions (including personal use applying to deployers only), every tier, the Art. 6(3) exemption and the profiling override, role-specific duties (FRIA, worker information, Art. 50(4) sitting with deployers), Annex I Sections A and B, open-source carve-outs for systems and GPAI models, and date logic before and after the Omnibus deadlines.
+- `packages/classic/tests/v1.test.cjs`: the original 20 tests, unchanged. They cover the scope exclusions (including personal use applying to deployers only), every tier, the Art. 6(3) exemption and the profiling override, role-specific duties (FRIA, worker information, Art. 50(4) sitting with deployers), Annex I Sections A and B, open-source carve-outs for systems and GPAI models, and date logic before and after the Omnibus deadlines.
+- `packages/engine/tests/golden.test.ts`: the engine against a frozen copy of the first version (`packages/engine/legacy/engine.v1.cjs`) on 49,440 combinations of answers and dates. Results must be identical, apart from the legal fixes listed by name.
+- `packages/engine/tests/legal-fixes.test.ts`: one group of tests per legal fix.
+- `packages/engine/tests/documents.test.ts`: which documents apply in each example, and how completeness is counted.
+- `packages/catalog` and `packages/rules`: schema checks, including deliberately broken catalogs and rules that must be rejected.
 
 ## Limits
 
-This is a screening aid, not legal advice. It does not cover importers and distributors, Commission guidelines and implementing acts on specific use cases, sector-specific overlaps beyond flagging them, or national implementing rules. Borderline cases need a lawyer's judgment, and the exported report is meant to start that conversation, not end it.
+This is a screening aid, not legal advice. It does not cover the duties of importers and distributors (it notes when they would apply), Commission guidelines and implementing acts on specific use cases, sector-specific overlaps beyond flagging them, or national implementing rules. Borderline cases need a lawyer's judgment, and the exported report is meant to start that conversation, not end it.
 
 ## Roadmap
 

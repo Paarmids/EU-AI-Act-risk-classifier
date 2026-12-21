@@ -1,0 +1,12 @@
+{
+  "name": "@cited/classic",
+  "version": "2.0.0",
+  "private": true,
+  "description": "The free single-page classifier, built from the v2 engine through the v1 API",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.ts",
+    "test": "node --test tests/v1.test.cjs"
+  }
+}

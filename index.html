@@ -244,343 +244,781 @@ footer p{margin:0}
 </footer>
 
 <script>
-/*
- * EU AI Act risk classifier: rules engine
- * Regulation (EU) 2024/1689, as amended by the Digital Omnibus on AI
- * (Regulation (EU) 2026/1744, in force 27 July 2026).
- *
- * Pure function: classify(answers, today) -> result.
- * No network calls, no LLM. Every conclusion carries the article it rests on.
- * Law last reviewed: 21 December 2026. Not legal advice.
- */
-(function (root) {
-  'use strict';
+"use strict";
+var AIAct = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to2, from2, except, desc) => {
+    if (from2 && typeof from2 === "object" || typeof from2 === "function") {
+      for (let key of __getOwnPropNames(from2))
+        if (!__hasOwnProp.call(to2, key) && key !== except)
+          __defProp(to2, key, { get: () => from2[key], enumerable: !(desc = __getOwnPropDesc(from2, key)) || desc.enumerable });
+    }
+    return to2;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-  const LAW_REVIEWED = '2026-12-21';
+  // src/api.ts
+  var api_exports = {};
+  __export(api_exports, {
+    ANNEX_III: () => ANNEX_III,
+    ART63: () => ART63,
+    DATES: () => DATES,
+    LAW_REVIEWED: () => LAW_REVIEWED,
+    PROHIBITED: () => PROHIBITED,
+    TIERS: () => TIERS2,
+    TRANSPARENCY: () => TRANSPARENCY,
+    classify: () => classify2,
+    defaults: () => defaults,
+    fmt: () => fmt,
+    toMarkdown: () => toMarkdown
+  });
 
-  // Key application dates (ISO, local)
-  const D = {
-    entry: '2024-08-01',
-    prohibitions: '2025-02-02',
-    literacy: '2025-02-02',
-    gpai: '2025-08-02',
-    gpaiLegacy: '2027-08-02',
-    transparency: '2026-08-02',
-    transparencyLegacy: '2026-12-02',
-    newBans: '2026-12-02',
-    annexIII: '2027-12-02',
-    annexI: '2028-08-02',
-    publicLegacy: '2030-08-02'
+  // ../rules/generated/rules.json
+  var rules_default = {
+    rules_version: "1.0.0",
+    law_reviewed: "2026-12-21",
+    sources: {
+      ai_act: {
+        title: "Regulation (EU) 2024/1689 (AI Act)",
+        url: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+      },
+      omnibus: {
+        title: "Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+        url: "https://eur-lex.europa.eu/eli/reg/2026/1744/oj"
+      }
+    },
+    dates: {
+      entry_into_force: "2024-08-01",
+      prohibitions: "2025-02-02",
+      literacy: "2025-02-02",
+      gpai: "2025-08-02",
+      gpai_legacy: "2027-08-02",
+      transparency: "2026-08-02",
+      transparency_legacy: "2026-12-02",
+      new_bans: "2026-12-02",
+      annex_iii: "2027-12-02",
+      annex_i: "2028-08-02",
+      public_legacy: "2030-08-02"
+    },
+    prohibited: [
+      {
+        id: "manipulation",
+        ref: "Art. 5(1)(a)",
+        label: "Uses subliminal, manipulative or deceptive techniques that materially distort behaviour and are likely to cause significant harm",
+        source: "ai_act",
+        effective_from: "2025-02-02"
+      },
+      {
+        id: "vulnerability",
+        ref: "Art. 5(1)(b)",
+        label: "Exploits vulnerabilities due to age, disability or social or economic situation, causing significant harm",
+        source: "ai_act",
+        effective_from: "2025-02-02"
+      },
+      {
+        id: "social_scoring",
+        ref: "Art. 5(1)(c)",
+        label: "Social scoring of people based on behaviour or personal traits, leading to unjustified or disproportionate detrimental treatment",
+        source: "ai_act",
+        effective_from: "2025-02-02"
+      },
+      {
+        id: "crime_prediction",
+        ref: "Art. 5(1)(d)",
+        label: "Predicts the risk of a person committing a crime based solely on profiling or personality traits",
+        source: "ai_act",
+        effective_from: "2025-02-02"
+      },
+      {
+        id: "face_scraping",
+        ref: "Art. 5(1)(e)",
+        label: "Builds or expands facial recognition databases through untargeted scraping of images from the internet or CCTV",
+        source: "ai_act",
+        effective_from: "2025-02-02"
+      },
+      {
+        id: "emotion_work_education",
+        ref: "Art. 5(1)(f)",
+        label: "Infers emotions of people in the workplace or in education (not for medical or safety reasons)",
+        source: "ai_act",
+        effective_from: "2025-02-02"
+      },
+      {
+        id: "biometric_categorisation",
+        ref: "Art. 5(1)(g)",
+        label: "Biometric categorisation to infer race, political opinions, trade union membership, religious beliefs, sex life or sexual orientation",
+        source: "ai_act",
+        effective_from: "2025-02-02"
+      },
+      {
+        id: "realtime_rbi",
+        ref: "Art. 5(1)(h)",
+        label: "Real-time remote biometric identification in publicly accessible spaces for law enforcement (outside the narrow exceptions)",
+        source: "ai_act",
+        effective_from: "2025-02-02"
+      },
+      {
+        id: "ncii_generation",
+        ref: "Art. 5 (added by Reg. 2026/1744)",
+        label: 'Generates realistic non-consensual intimate images or videos of identifiable people ("nudifier" apps)',
+        source: "omnibus",
+        effective_from: "2026-12-02"
+      },
+      {
+        id: "csam_generation",
+        ref: "Art. 5 (added by Reg. 2026/1744)",
+        label: "Generates child sexual abuse material",
+        source: "omnibus",
+        effective_from: "2026-12-02"
+      }
+    ],
+    annex_iii: [
+      {
+        id: "bio_rbi",
+        area: "Biometrics",
+        ref: "Annex III, 1(a)",
+        label: "Remote biometric identification (not mere identity verification)",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "bio_cat",
+        area: "Biometrics",
+        ref: "Annex III, 1(b)",
+        label: "Biometric categorisation by sensitive or protected attributes",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "bio_emo",
+        area: "Biometrics",
+        ref: "Annex III, 1(c)",
+        label: "Emotion recognition",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "infra",
+        area: "Critical infrastructure",
+        ref: "Annex III, 2",
+        label: "Safety component in critical digital infrastructure, road traffic, or supply of water, gas, heating or electricity",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "edu_access",
+        area: "Education",
+        ref: "Annex III, 3(a)",
+        label: "Decides access or admission to education or vocational training",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "edu_eval",
+        area: "Education",
+        ref: "Annex III, 3(b)-(c)",
+        label: "Evaluates learning outcomes or assesses the level of education a person will receive",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "edu_proctor",
+        area: "Education",
+        ref: "Annex III, 3(d)",
+        label: "Monitors students for prohibited behaviour during tests",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "emp_recruit",
+        area: "Employment",
+        ref: "Annex III, 4(a)",
+        label: "Recruitment or selection: targeted job ads, filtering applications, evaluating candidates",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "emp_manage",
+        area: "Employment",
+        ref: "Annex III, 4(b)",
+        label: "Decisions on promotion, termination, task allocation, or monitoring and evaluating workers",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "svc_benefits",
+        area: "Essential services",
+        ref: "Annex III, 5(a)",
+        label: "Used by public authorities to assess eligibility for public benefits and services",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "svc_credit",
+        area: "Essential services",
+        ref: "Annex III, 5(b)",
+        label: "Creditworthiness assessment or credit scoring of natural persons (not fraud detection)",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "svc_insurance",
+        area: "Essential services",
+        ref: "Annex III, 5(c)",
+        label: "Risk assessment and pricing for life or health insurance",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "svc_emergency",
+        area: "Essential services",
+        ref: "Annex III, 5(d)",
+        label: "Evaluates or classifies emergency calls, dispatches emergency services, or triages patients",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "law",
+        area: "Law enforcement",
+        ref: "Annex III, 6",
+        label: "Used by or for law enforcement: victim risk, polygraphs, evidence reliability, re-offending risk, profiling in investigations",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "migration",
+        area: "Migration and borders",
+        ref: "Annex III, 7",
+        label: "Migration, asylum or border control: risk assessment, application examination, detection or identification",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "justice",
+        area: "Justice and democracy",
+        ref: "Annex III, 8(a)",
+        label: "Assists a judicial authority (or ADR) in researching and interpreting facts and law, or applying the law",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "elections",
+        area: "Justice and democracy",
+        ref: "Annex III, 8(b)",
+        label: "Intended to influence the outcome of an election or referendum, or voting behaviour",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      }
+    ],
+    art63: [
+      {
+        id: "narrow_procedural",
+        ref: "Art. 6(3)(a)",
+        label: "Performs a narrow procedural task",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "improves_human_result",
+        ref: "Art. 6(3)(b)",
+        label: "Improves the result of a previously completed human activity",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "detects_patterns",
+        ref: "Art. 6(3)(c)",
+        label: "Detects decision-making patterns or deviations, without replacing or influencing the human assessment absent proper human review",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      },
+      {
+        id: "preparatory",
+        ref: "Art. 6(3)(d)",
+        label: "Performs a preparatory task to an assessment relevant to an Annex III use case",
+        source: "ai_act",
+        effective_from: "2027-12-02"
+      }
+    ],
+    transparency: [
+      {
+        id: "chatbot",
+        role: "provider",
+        ref: "Art. 50(1)",
+        label: "Interacts directly with people (chatbot, voice agent)",
+        duty: "Tell people they are interacting with an AI system",
+        detail: "Build the disclosure into the design, unless it is obvious from the context.",
+        source: "ai_act",
+        effective_from: "2026-08-02"
+      },
+      {
+        id: "synthetic_content",
+        role: "provider",
+        ref: "Art. 50(2)",
+        label: "Generates synthetic audio, images, video or text",
+        duty: "Mark outputs as AI-generated in a machine-readable, detectable way",
+        detail: "For example watermarks or metadata. Systems placed on the market before 2 Aug 2026 had until 2 Dec 2026.",
+        source: "ai_act",
+        effective_from: "2026-08-02"
+      },
+      {
+        id: "emotion_or_biometric",
+        role: "deployer",
+        ref: "Art. 50(3)",
+        label: "Is used for emotion recognition or biometric categorisation of people",
+        duty: "Inform the people exposed to the system that it is operating",
+        detail: "Process their personal data in line with the GDPR.",
+        source: "ai_act",
+        effective_from: "2026-08-02"
+      },
+      {
+        id: "deepfake",
+        role: "deployer",
+        ref: "Art. 50(4)",
+        label: "Produces deepfakes (realistic image, audio or video of real people, places or events)",
+        duty: "Disclose that the content is artificially generated or manipulated",
+        detail: "A lighter duty applies to evidently artistic, satirical or fictional works.",
+        source: "ai_act",
+        effective_from: "2026-08-02"
+      },
+      {
+        id: "public_interest_text",
+        role: "deployer",
+        ref: "Art. 50(4)",
+        label: "Publishes AI-generated text to inform the public on matters of public interest",
+        duty: "Disclose that the text is AI-generated",
+        detail: "Not needed if the text had human review and someone holds editorial responsibility.",
+        source: "ai_act",
+        effective_from: "2026-08-02"
+      }
+    ]
   };
 
-  const PROHIBITED = [
-    { id: 'manipulation', ref: 'Art. 5(1)(a)', label: 'Uses subliminal, manipulative or deceptive techniques that materially distort behaviour and are likely to cause significant harm' },
-    { id: 'vulnerability', ref: 'Art. 5(1)(b)', label: 'Exploits vulnerabilities due to age, disability or social or economic situation, causing significant harm' },
-    { id: 'socialScoring', ref: 'Art. 5(1)(c)', label: 'Social scoring of people based on behaviour or personal traits, leading to unjustified or disproportionate detrimental treatment' },
-    { id: 'crimePrediction', ref: 'Art. 5(1)(d)', label: 'Predicts the risk of a person committing a crime based solely on profiling or personality traits' },
-    { id: 'faceScraping', ref: 'Art. 5(1)(e)', label: 'Builds or expands facial recognition databases through untargeted scraping of images from the internet or CCTV' },
-    { id: 'emotionWork', ref: 'Art. 5(1)(f)', label: 'Infers emotions of people in the workplace or in education (not for medical or safety reasons)' },
-    { id: 'bioCategorisation', ref: 'Art. 5(1)(g)', label: 'Biometric categorisation to infer race, political opinions, trade union membership, religious beliefs, sex life or sexual orientation' },
-    { id: 'realtimeRBI', ref: 'Art. 5(1)(h)', label: 'Real-time remote biometric identification in publicly accessible spaces for law enforcement (outside the narrow exceptions)' },
-    { id: 'nciiGeneration', ref: 'Art. 5 (added by Reg. 2026/1744)', label: 'Generates realistic non-consensual intimate images or videos of identifiable people ("nudifier" apps)', from: D.newBans },
-    { id: 'csamGeneration', ref: 'Art. 5 (added by Reg. 2026/1744)', label: 'Generates child sexual abuse material', from: D.newBans }
-  ];
-
-  const ANNEX_III = [
-    { id: 'bio-rbi', area: 'Biometrics', ref: 'Annex III, 1(a)', label: 'Remote biometric identification (not mere identity verification)' },
-    { id: 'bio-cat', area: 'Biometrics', ref: 'Annex III, 1(b)', label: 'Biometric categorisation by sensitive or protected attributes' },
-    { id: 'bio-emo', area: 'Biometrics', ref: 'Annex III, 1(c)', label: 'Emotion recognition' },
-    { id: 'infra', area: 'Critical infrastructure', ref: 'Annex III, 2', label: 'Safety component in critical digital infrastructure, road traffic, or supply of water, gas, heating or electricity' },
-    { id: 'edu-access', area: 'Education', ref: 'Annex III, 3(a)', label: 'Decides access or admission to education or vocational training' },
-    { id: 'edu-eval', area: 'Education', ref: 'Annex III, 3(b)-(c)', label: 'Evaluates learning outcomes or assesses the level of education a person will receive' },
-    { id: 'edu-proctor', area: 'Education', ref: 'Annex III, 3(d)', label: 'Monitors students for prohibited behaviour during tests' },
-    { id: 'emp-recruit', area: 'Employment', ref: 'Annex III, 4(a)', label: 'Recruitment or selection: targeted job ads, filtering applications, evaluating candidates' },
-    { id: 'emp-manage', area: 'Employment', ref: 'Annex III, 4(b)', label: 'Decisions on promotion, termination, task allocation, or monitoring and evaluating workers' },
-    { id: 'svc-benefits', area: 'Essential services', ref: 'Annex III, 5(a)', label: 'Used by public authorities to assess eligibility for public benefits and services' },
-    { id: 'svc-credit', area: 'Essential services', ref: 'Annex III, 5(b)', label: 'Creditworthiness assessment or credit scoring of natural persons (not fraud detection)' },
-    { id: 'svc-insurance', area: 'Essential services', ref: 'Annex III, 5(c)', label: 'Risk assessment and pricing for life or health insurance' },
-    { id: 'svc-emergency', area: 'Essential services', ref: 'Annex III, 5(d)', label: 'Evaluates or classifies emergency calls, dispatches emergency services, or triages patients' },
-    { id: 'law', area: 'Law enforcement', ref: 'Annex III, 6', label: 'Used by or for law enforcement: victim risk, polygraphs, evidence reliability, re-offending risk, profiling in investigations' },
-    { id: 'migration', area: 'Migration and borders', ref: 'Annex III, 7', label: 'Migration, asylum or border control: risk assessment, application examination, detection or identification' },
-    { id: 'justice', area: 'Justice and democracy', ref: 'Annex III, 8(a)', label: 'Assists a judicial authority (or ADR) in researching and interpreting facts and law, or applying the law' },
-    { id: 'elections', area: 'Justice and democracy', ref: 'Annex III, 8(b)', label: 'Intended to influence the outcome of an election or referendum, or voting behaviour' }
-  ];
-
-  const ART63 = [
-    { id: 'narrow', ref: 'Art. 6(3)(a)', label: 'Performs a narrow procedural task' },
-    { id: 'improve', ref: 'Art. 6(3)(b)', label: 'Improves the result of a previously completed human activity' },
-    { id: 'patterns', ref: 'Art. 6(3)(c)', label: 'Detects decision-making patterns or deviations, without replacing or influencing the human assessment absent proper human review' },
-    { id: 'preparatory', ref: 'Art. 6(3)(d)', label: 'Performs a preparatory task to an assessment relevant to an Annex III use case' }
-  ];
-
-  const TRANSPARENCY = [
-    { id: 'chatbot', role: 'provider', ref: 'Art. 50(1)', label: 'Interacts directly with people (chatbot, voice agent)', duty: 'Tell people they are interacting with an AI system', detail: 'Build the disclosure into the design, unless it is obvious from the context.' },
-    { id: 'synthetic', role: 'provider', ref: 'Art. 50(2)', label: 'Generates synthetic audio, images, video or text', duty: 'Mark outputs as AI-generated in a machine-readable, detectable way', detail: 'For example watermarks or metadata. Systems placed on the market before 2 Aug 2026 had until 2 Dec 2026.' },
-    { id: 'emotionBio', role: 'deployer', ref: 'Art. 50(3)', label: 'Is used for emotion recognition or biometric categorisation of people', duty: 'Inform the people exposed to the system that it is operating', detail: 'Process their personal data in line with the GDPR.' },
-    { id: 'deepfake', role: 'deployer', ref: 'Art. 50(4)', label: 'Produces deepfakes (realistic image, audio or video of real people, places or events)', duty: 'Disclose that the content is artificially generated or manipulated', detail: 'A lighter duty applies to evidently artistic, satirical or fictional works.' },
-    { id: 'publicText', role: 'deployer', ref: 'Art. 50(4)', label: 'Publishes AI-generated text to inform the public on matters of public interest', duty: 'Disclose that the text is AI-generated', detail: 'Not needed if the text had human review and someone holds editorial responsibility.' }
-  ];
-
-  const TIERS = {
-    'out-of-scope': { name: 'Outside the AI Act', short: 'Out of scope' },
-    prohibited: { name: 'Prohibited practice', short: 'Prohibited' },
-    'high-risk': { name: 'High-risk AI system', short: 'High risk' },
-    limited: { name: 'Transparency obligations', short: 'Limited risk' },
-    minimal: { name: 'Minimal risk', short: 'Minimal risk' }
+  // ../engine/src/engine.ts
+  var RULES = rules_default;
+  var D = RULES.dates;
+  var LAW_REVIEWED = RULES.law_reviewed;
+  var TIERS = {
+    out_of_scope: { name: "Outside the AI Act", short: "Out of scope" },
+    prohibited: { name: "Prohibited practice", short: "Prohibited" },
+    high_risk: { name: "High-risk AI system", short: "High risk" },
+    limited: { name: "Transparency obligations", short: "Limited risk" },
+    minimal: { name: "Minimal risk", short: "Minimal risk" }
   };
+  var DEFAULTS = {
+    "scope.is_ai_system": true,
+    "scope.eu_nexus": true,
+    "scope.exclusion": "none",
+    "org.roles": ["provider"],
+    "org.modifications": [],
+    "org.eu_established": true,
+    "org.size": "other",
+    "org.public_role": false,
+    "prohibited.practices": [],
+    "hr.annex_i": "none",
+    "hr.third_party_assessment": false,
+    "hr.annex_iii": [],
+    "hr.art63_conditions": [],
+    "hr.profiling": false,
+    "tr.triggers": [],
+    "gpai.status": "none",
+    "people.workers_affected": false
+  };
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function fmt(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    return d + " " + MONTHS[m - 1] + " " + y;
+  }
+  function status(from2, today) {
+    if (!from2) return { applies: true, label: "Applies now" };
+    return from2 <= today ? { applies: true, label: "Applies now", from: from2 } : { applies: false, label: "Applies from " + fmt(from2), from: from2 };
+  }
+  var lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+  var pick = (table, ids) => table.filter((x) => (ids ?? []).includes(x.id));
+  var OTHER_ROLES = {
+    importer: { text: "Importer duties (checking conformity, documentation and marking before placing on the market) are not covered by this tool yet.", ref: "Art. 23" },
+    distributor: { text: "Distributor duties (verifying marking, documentation and instructions before making available) are not covered by this tool yet.", ref: "Art. 24" },
+    product_manufacturer: { text: "A product manufacturer that places a high-risk AI system on the market with its product, under its own name, is treated as its provider. This tool does not model that case yet.", ref: "Art. 25(3)" },
+    authorised_representative: { text: "Authorised representative tasks are not covered by this tool yet.", ref: "Art. 22" }
+  };
+  function classify(input, today = LAW_REVIEWED) {
+    const a = { ...DEFAULTS, ...stripUnanswered(input) };
+    const reasons = [];
+    const obligations = [];
+    const notes = [];
+    const roles = new Set(a["org.roles"]);
+    let isProvider = roles.has("provider");
+    let isDeployer = roles.has("deployer");
+    const sme = a["org.size"] === "sme" || a["org.size"] === "small_midcap";
+    let route = "none";
+    let exempt = false;
+    let gpaiFlag = "none";
+    const ob = (title, ref, who, from2, detail) => obligations.push({ title, ref, who, detail, status: status(from2, today) });
+    if (!a["scope.is_ai_system"]) {
+      reasons.push({ text: "The system does not meet the definition of an AI system: it does not infer from inputs how to generate outputs with some autonomy.", ref: "Art. 3(1)" });
+      return finish("out_of_scope");
+    }
+    if (!a["scope.eu_nexus"]) {
+      reasons.push({ text: "The system is not placed on the EU market or put into service in the EU, and its output is not used in the EU.", ref: "Art. 2(1)" });
+      return finish("out_of_scope");
+    }
+    const exclusionText = {
+      military: ["Used exclusively for military, defence or national security purposes.", "Art. 2(3)"],
+      third_country_law_enforcement: ["Used by a public authority of a third country or an international organisation for law enforcement or judicial cooperation with the EU or a Member State, with adequate safeguards for fundamental rights.", "Art. 2(4)"],
+      research: ["Developed and put into service solely for scientific research and development.", "Art. 2(6)"],
+      personal: ["Used by a natural person in a purely personal, non-professional activity.", "Art. 2(10)"]
+    };
+    const exclusion = a["scope.exclusion"];
+    if (exclusionText[exclusion]) {
+      if (exclusion === "personal" && isProvider) {
+        notes.push({ text: "The personal-use exclusion only covers deployers. As a provider you remain in scope.", ref: "Art. 2(10)" });
+      } else {
+        reasons.push({ text: exclusionText[exclusion][0], ref: exclusionText[exclusion][1] });
+        return finish("out_of_scope");
+      }
+    }
+    const prohibitedHits = pick(RULES.prohibited, a["prohibited.practices"]);
+    if (prohibitedHits.length) {
+      prohibitedHits.forEach((p) => reasons.push({ text: p.label + ".", ref: p.ref }));
+      const from2 = prohibitedHits.map((p) => p.effective_from).sort()[0];
+      ob(
+        "Do not place on the market, put into service or use this system in the EU",
+        "Art. 5",
+        "Provider and deployer",
+        from2,
+        "Prohibited practices carry the highest fines: up to EUR 35 million or 7% of worldwide annual turnover, whichever is higher."
+      );
+      if (prohibitedHits.some((p) => p.source === "omnibus" && p.effective_from > today)) {
+        notes.push({ text: "One or more of these bans was added by the Digital Omnibus and applies from " + fmt(D.new_bans) + ".", ref: "Reg. (EU) 2026/1744" });
+      }
+      addLiteracy();
+      return finish("prohibited");
+    }
+    const annexIIIHits = pick(RULES.annex_iii, a["hr.annex_iii"]);
+    const transHits = pick(RULES.transparency, a["tr.triggers"]);
+    let tier = "minimal";
+    const annexI = a["hr.annex_i"];
+    if (annexI !== "none" && a["hr.third_party_assessment"]) {
+      const section = annexI === "section_a" ? "A" : "B";
+      route = section === "A" ? "annex_i_a" : "annex_i_b";
+      reasons.push({ text: "The system is a product, or the safety component of a product, covered by EU harmonisation legislation in Annex I, Section " + section + ", and needs third-party conformity assessment.", ref: "Art. 6(1), Annex I" });
+    } else if (annexI !== "none") {
+      notes.push({ text: "Annex I products are only high-risk when the product needs third-party conformity assessment under its sectoral law. Self-certified products are not caught by Art. 6(1).", ref: "Art. 6(1)(b)" });
+    }
+    if (route === "none" && annexIIIHits.length) {
+      const art63Hits = pick(RULES.art63, a["hr.art63_conditions"]);
+      annexIIIHits.forEach((h) => reasons.push({ text: "Listed use case: " + lc(h.label) + ".", ref: h.ref }));
+      if (a["hr.profiling"]) {
+        reasons.push({ text: "The system profiles natural persons, so the Art. 6(3) exemption can never apply.", ref: "Art. 6(3), last subparagraph" });
+        route = "annex_iii";
+      } else if (art63Hits.length) {
+        exempt = true;
+        art63Hits.forEach((h) => reasons.push({ text: "Exemption claimed: " + lc(h.label) + ", posing no significant risk of harm.", ref: h.ref }));
+      } else {
+        route = "annex_iii";
+      }
+    }
+    if (route !== "none") tier = "high_risk";
+    else if (transHits.length) tier = "limited";
+    const modifications = a["org.modifications"];
+    const becameProvider = tier === "high_risk" && isDeployer && !isProvider && modifications.length > 0;
+    if (becameProvider) {
+      roles.add("provider");
+      isProvider = true;
+      reasons.push({ text: "You changed a high-risk system supplied by someone else (" + modifications.map((m) => m.replace(/_/g, " ")).join(", ") + "), so you are considered its provider and take on the provider’s obligations.", ref: "Art. 25(1)" });
+    }
+    if (exclusion === "open_source") {
+      if (tier === "minimal" && !exempt) {
+        reasons.push({ text: "Released under a free and open-source licence, and not high-risk, prohibited or subject to Art. 50.", ref: "Art. 2(12)" });
+        if (a["gpai.status"] === "none") return finish("out_of_scope");
+      } else {
+        notes.push({ text: "The open-source exclusion does not apply to high-risk systems, prohibited practices or systems subject to Art. 50.", ref: "Art. 2(12)" });
+      }
+    }
+    if (route === "annex_iii" || route === "annex_i_a") {
+      const from2 = route === "annex_iii" ? D.annex_iii : D.annex_i;
+      if (route === "annex_iii") notes.push({ text: "Systems placed on the market before " + fmt(D.annex_iii) + " are only caught if significantly changed afterwards. Public authorities using such legacy systems must comply by " + fmt(D.public_legacy) + ".", ref: "Art. 111(2)" });
+      if (route === "annex_i_a") notes.push({ text: "Where the Annex I sectoral law already sets equivalent or stricter AI requirements, the Commission can limit how the AI Act requirements apply.", ref: "Reg. (EU) 2026/1744" });
+      if (isProvider) {
+        ob("Risk management system across the whole lifecycle", "Art. 9", "Provider", from2, "Identify, evaluate and mitigate foreseeable risks to health, safety and fundamental rights; test before release.");
+        ob("Data governance for training, validation and test data", "Art. 10", "Provider", from2, "Data must be relevant, representative and examined for bias. Special-category data may be processed only where strictly necessary for bias detection, with safeguards.");
+        ob("Technical documentation", "Art. 11, Annex IV", "Provider", from2, sme ? "SMEs and small mid-caps may use the simplified documentation form." : "Drawn up before placing on the market and kept up to date.");
+        ob("Automatic logging of events", "Art. 12", "Provider", from2, "Logs must allow traceability of the system's functioning.");
+        ob("Instructions for use and transparency to deployers", "Art. 13", "Provider", from2, "Capabilities, limitations, accuracy metrics and human oversight measures.");
+        ob("Human oversight by design", "Art. 14", "Provider", from2, "People overseeing the system must be able to understand, interpret, override and stop it.");
+        ob("Accuracy, robustness and cybersecurity", "Art. 15", "Provider", from2, "Declared accuracy levels, resilience to errors and to attacks such as data poisoning.");
+        ob("Quality management system", "Art. 17", "Provider", from2, sme ? "Can be implemented proportionately for SMEs and small mid-caps." : "Documented policies, procedures and instructions.");
+        ob("Conformity assessment, EU declaration of conformity and CE marking", "Art. 43, 47, 48", "Provider", from2, route === "annex_i_a" ? "Integrated into the product's existing sectoral conformity assessment." : "Most Annex III systems use internal control (Annex VI).");
+        if (route === "annex_iii") ob("Register the system in the EU database", "Art. 49(1)", "Provider", from2, "Before placing on the market or putting into service.");
+        ob("Post-market monitoring and serious incident reporting", "Art. 72, 73", "Provider", from2, "Collect performance data in use; report serious incidents to market surveillance authorities.");
+        if (!a["org.eu_established"]) ob("Appoint an authorised representative in the EU", "Art. 22", "Provider", from2, "Required for providers established outside the EU.");
+      }
+      if (isDeployer) {
+        const beyondPoint2 = annexIIIHits.filter((h) => h.id !== "infra");
+        ob("Use the system according to its instructions, with competent human oversight", "Art. 26(1)-(2)", "Deployer", from2, "Assign oversight to people with the necessary competence, training and authority.");
+        ob("Check input data and monitor operation", "Art. 26(4)-(5)", "Deployer", from2, "Make sure input data is relevant and representative; suspend use and inform the provider if risks emerge.");
+        ob("Keep automatically generated logs for at least six months", "Art. 26(6)", "Deployer", from2, null);
+        const atWorkplace = a["people.workers_affected"] || annexIIIHits.some((h) => h.id.startsWith("emp_"));
+        if (atWorkplace) ob("Inform workers and their representatives before workplace use", "Art. 26(7)", "Deployer", from2, null);
+        if (route === "annex_iii") ob("Inform people that they are subject to the system when it makes or assists decisions about them", "Art. 26(11)", "Deployer", from2, null);
+        if (route === "annex_iii" && beyondPoint2.length) ob("Explain individual decisions on request", "Art. 86", "Deployer", from2, "Affected people may ask for a clear explanation of the role the AI system played in a decision.");
+        ob("Use the provider's information for your GDPR data protection impact assessment", "Art. 26(9); GDPR Art. 35", "Deployer", from2, null);
+        const needsFRIA = route === "annex_iii" && beyondPoint2.length > 0 && (a["org.public_role"] || beyondPoint2.some((h) => h.id === "svc_credit" || h.id === "svc_insurance"));
+        if (needsFRIA) ob("Fundamental rights impact assessment before first use", "Art. 27", "Deployer", from2, "Required for public bodies and private entities providing public services, and for credit scoring and life or health insurance pricing. Can build on an existing DPIA.");
+        if (route === "annex_iii" && annexIIIHits.length && !beyondPoint2.length && a["org.public_role"]) notes.push({ text: "Critical infrastructure systems (Annex III, point 2) are excluded from the fundamental rights impact assessment and from the right to an explanation.", ref: "Art. 27(1); Art. 86(1)" });
+        if (a["org.public_role"] && route === "annex_iii") ob("Register your use in the EU database", "Art. 49(3)", "Deployer", from2, "Applies to public authorities and EU institutions.");
+        if (!becameProvider) notes.push({ text: "A deployer becomes a provider if it puts its own name or trademark on the system, substantially modifies it, or changes its intended purpose so that it becomes high-risk.", ref: "Art. 25(1)" });
+      }
+    }
+    if (route === "annex_i_b") {
+      notes.push({ text: "For Annex I, Section B products (e.g. vehicles, aviation, rail, marine equipment and, since the Omnibus, machinery), the AI Act requirements reach you through the sectoral legislation, not directly.", ref: "Art. 2(2), Art. 102-109" });
+      ob("Meet the high-risk requirements as incorporated into your sectoral type-approval or safety rules", "Art. 2(2), Art. 8-15", isProvider ? "Provider" : "Deployer", D.annex_i, "Track the delegated and implementing acts under the relevant sectoral law.");
+    }
+    if (exempt) {
+      notes.push({ text: "The exemption is a self-assessment. Market surveillance authorities can challenge it, and a wrong assessment can lead to fines.", ref: "Art. 80" });
+      if (isProvider) {
+        ob("Document the assessment that the system is not high-risk, before placing it on the market", "Art. 6(4)", "Provider", D.annex_iii, "Provide it to national authorities on request.");
+        ob("Register the system in the EU database (simplified procedure)", "Art. 6(4), Art. 49(2)", "Provider", D.annex_iii, "The Digital Omnibus kept this duty, with reduced information requirements.");
+      }
+      if (isDeployer && !isProvider) notes.push({ text: "Ask your provider for its Art. 6(4) assessment and check the system's EU database registration.", ref: "Art. 6(4)" });
+    }
+    transHits.forEach((t) => {
+      const applies = t.role === "provider" ? isProvider : isDeployer;
+      if (applies) ob(t.duty, t.ref, t.role === "provider" ? "Provider" : "Deployer", t.effective_from, t.detail);
+      else notes.push({ text: "The " + t.role + " of this system must: " + lc(t.duty) + ".", ref: t.ref });
+      reasons.push({ text: "Triggers a transparency duty: " + lc(t.label) + ".", ref: t.ref });
+    });
+    if (tier === "high_risk") {
+      for (const r of roles) {
+        const n = OTHER_ROLES[r];
+        if (n) notes.push(n);
+      }
+    }
+    const gpai = a["gpai.status"];
+    if (gpai !== "none") {
+      if (!isProvider) {
+        notes.push({ text: "GPAI model obligations fall on the model provider. As a downstream deployer, you are entitled to the documentation the provider must supply.", ref: "Art. 53(1)(b)" });
+      } else {
+        gpaiFlag = gpai;
+        const legacy = "Models placed on the market before 2 Aug 2025 have until " + fmt(D.gpai_legacy) + ".";
+        reasons.push({ text: gpai === "systemic" ? "You provide a general-purpose AI model with systemic risk (presumed above 10^25 FLOPs of training compute)." : "You provide a general-purpose AI model.", ref: gpai === "systemic" ? "Art. 51" : "Art. 3(63)" });
+        if (gpai !== "gpai_open_source") {
+          ob("Technical documentation of the model for the AI Office", "Art. 53(1)(a), Annex XI", "GPAI provider", D.gpai, legacy);
+          ob("Information and documentation for downstream providers", "Art. 53(1)(b), Annex XII", "GPAI provider", D.gpai, null);
+        }
+        ob("Copyright compliance policy, including text-and-data-mining opt-outs", "Art. 53(1)(c)", "GPAI provider", D.gpai, "Applies to open-source models too.");
+        ob("Public summary of training content (Commission template)", "Art. 53(1)(d)", "GPAI provider", D.gpai, "Applies to open-source models too.");
+        if (gpai === "systemic") {
+          ob("Model evaluation, adversarial testing and systemic risk mitigation", "Art. 55(1)(a)-(b)", "GPAI provider", D.gpai, null);
+          ob("Serious incident tracking and reporting to the AI Office", "Art. 55(1)(c)", "GPAI provider", D.gpai, null);
+          ob("Adequate cybersecurity for the model and its infrastructure", "Art. 55(1)(d)", "GPAI provider", D.gpai, null);
+        }
+        if (!a["org.eu_established"]) ob("Appoint an authorised representative in the EU", "Art. 54", "GPAI provider", D.gpai, gpai === "gpai_open_source" ? "Not required for open-source models without systemic risk." : null);
+        notes.push({ text: "Signing the General-Purpose AI Code of Practice is a recognised way to demonstrate compliance.", ref: "Art. 56" });
+      }
+    }
+    addLiteracy();
+    return finish(tier);
+    function addLiteracy() {
+      ob(
+        "Take measures to support AI literacy of staff who operate the system",
+        "Art. 4",
+        isProvider && isDeployer ? "Provider and deployer" : isProvider ? "Provider" : "Deployer",
+        D.literacy,
+        "Revised by the Digital Omnibus: an organisational duty to support literacy, not a guaranteed level for each person."
+      );
+    }
+    function finish(t) {
+      return {
+        tier: t,
+        tier_name: TIERS[t].name,
+        tier_short: TIERS[t].short,
+        high_risk_route: route,
+        art63_exempt: exempt,
+        gpai: gpaiFlag,
+        roles: [...roles],
+        reasons,
+        obligations,
+        notes,
+        law_reviewed: LAW_REVIEWED,
+        rules_version: RULES.rules_version
+      };
+    }
+  }
+  function stripUnanswered(a) {
+    return Object.fromEntries(Object.entries(a ?? {}).filter(([, v]) => v !== void 0 && v !== null));
+  }
 
-  const byId = (list, ids) => list.filter(x => (ids || []).includes(x.id));
+  // ../engine/src/v1-adapter.ts
+  var V1_KEYS = {
+    name: "sys.name",
+    description: "sys.description",
+    isAI: "scope.is_ai_system",
+    exclusion: "scope.exclusion",
+    euNexus: "scope.eu_nexus",
+    role: "org.roles",
+    providerInEU: "org.eu_established",
+    sme: "org.size",
+    publicBody: "org.public_role",
+    prohibited: "prohibited.practices",
+    annexI: "hr.annex_i",
+    annexIThirdParty: "hr.third_party_assessment",
+    annexIII: "hr.annex_iii",
+    art63: "hr.art63_conditions",
+    profiling: "hr.profiling",
+    transparency: "tr.triggers",
+    gpai: "gpai.status"
+  };
+  var V1_IDS = {
+    prohibited: { socialScoring: "social_scoring", crimePrediction: "crime_prediction", faceScraping: "face_scraping", emotionWork: "emotion_work_education", bioCategorisation: "biometric_categorisation", realtimeRBI: "realtime_rbi", nciiGeneration: "ncii_generation", csamGeneration: "csam_generation" },
+    art63: { narrow: "narrow_procedural", improve: "improves_human_result", patterns: "detects_patterns" },
+    transparency: { synthetic: "synthetic_content", emotionBio: "emotion_or_biometric", publicText: "public_interest_text" },
+    exclusion: { opensource: "open_source" },
+    annexI: { A: "section_a", B: "section_b" },
+    gpai: { "gpai-os": "gpai_open_source" }
+  };
+  var to = (m, id) => m[id] ?? id;
+  var from = (m, id) => Object.entries(m).find(([, v]) => v === id)?.[0] ?? id;
+  var annexToV2 = (id) => id.replace(/-/g, "_");
+  var annexToV1 = (id) => id.replace(/_/g, "-");
+  var toV2Id = {
+    prohibited: (id) => to(V1_IDS.prohibited, id),
+    art63: (id) => to(V1_IDS.art63, id),
+    transparency: (id) => to(V1_IDS.transparency, id),
+    annexIII: annexToV2
+  };
+  var toV1Id = {
+    prohibited: (id) => from(V1_IDS.prohibited, id),
+    art63: (id) => from(V1_IDS.art63, id),
+    transparency: (id) => from(V1_IDS.transparency, id),
+    annexIII: annexToV1
+  };
+  function fromV1(v) {
+    const a = {};
+    const set = (k, f) => {
+      const x = v[k];
+      if (x !== void 0 && x !== null) a[V1_KEYS[k]] = f(x);
+    };
+    set("name", (x) => x);
+    set("description", (x) => x);
+    set("isAI", (x) => x);
+    set("exclusion", (x) => to(V1_IDS.exclusion, x));
+    set("euNexus", (x) => x);
+    set("role", (x) => x === "both" ? ["provider", "deployer"] : [x]);
+    set("providerInEU", (x) => x);
+    set("sme", (x) => x ? "sme" : "other");
+    set("publicBody", (x) => x);
+    set("prohibited", (x) => x.map(toV2Id.prohibited));
+    set("annexI", (x) => to(V1_IDS.annexI, x));
+    set("annexIThirdParty", (x) => x);
+    set("annexIII", (x) => x.map(annexToV2));
+    set("art63", (x) => x.map(toV2Id.art63));
+    set("profiling", (x) => x);
+    set("transparency", (x) => x.map(toV2Id.transparency));
+    set("gpai", (x) => to(V1_IDS.gpai, x));
+    return a;
+  }
+  var TIER_V1 = { out_of_scope: "out-of-scope", prohibited: "prohibited", high_risk: "high-risk", limited: "limited", minimal: "minimal" };
+  var ROUTE_V1 = { none: null, annex_i_a: "annexI-A", annex_i_b: "annexI-B", annex_iii: "annexIII" };
+  var GPAI_V1 = { none: null, gpai: "gpai", gpai_open_source: "gpai-os", systemic: "systemic" };
+  function toV1Result(r) {
+    return {
+      tier: TIER_V1[r.tier],
+      tierName: r.tier_name,
+      tierShort: r.tier_short,
+      highRiskRoute: ROUTE_V1[r.high_risk_route],
+      art63Exempt: r.art63_exempt,
+      gpai: GPAI_V1[r.gpai],
+      reasons: r.reasons,
+      obligations: r.obligations,
+      notes: r.notes,
+      lawReviewed: r.law_reviewed
+    };
+  }
 
+  // src/api.ts
+  var D2 = RULES.dates;
+  var DATES = {
+    entry: D2.entry_into_force,
+    prohibitions: D2.prohibitions,
+    literacy: D2.literacy,
+    gpai: D2.gpai,
+    gpaiLegacy: D2.gpai_legacy,
+    transparency: D2.transparency,
+    transparencyLegacy: D2.transparency_legacy,
+    newBans: D2.new_bans,
+    annexIII: D2.annex_iii,
+    annexI: D2.annex_i,
+    publicLegacy: D2.public_legacy
+  };
+  var PROHIBITED = RULES.prohibited.map((p) => ({
+    id: toV1Id.prohibited(p.id),
+    ref: p.ref,
+    label: p.label,
+    ...p.source === "omnibus" ? { from: p.effective_from } : {}
+  }));
+  var ANNEX_III = RULES.annex_iii.map((x) => ({ id: toV1Id.annexIII(x.id), area: x.area, ref: x.ref, label: x.label }));
+  var ART63 = RULES.art63.map((x) => ({ id: toV1Id.art63(x.id), ref: x.ref, label: x.label }));
+  var TRANSPARENCY = RULES.transparency.map((x) => ({ id: toV1Id.transparency(x.id), role: x.role, ref: x.ref, label: x.label, duty: x.duty, detail: x.detail }));
+  var TIERS2 = {
+    "out-of-scope": TIERS.out_of_scope,
+    prohibited: TIERS.prohibited,
+    "high-risk": TIERS.high_risk,
+    limited: TIERS.limited,
+    minimal: TIERS.minimal
+  };
   function defaults() {
     return {
-      name: '', description: '',
+      name: "",
+      description: "",
       isAI: true,
-      exclusion: 'none',      // none | military | research | personal | opensource
-      euNexus: true,          // placed on EU market, put into service in EU, or output used in EU
-      role: 'provider',       // provider | deployer | both
+      exclusion: "none",
+      euNexus: true,
+      role: "provider",
       providerInEU: true,
       sme: false,
-      publicBody: false,      // public body or private entity providing public services
+      publicBody: false,
       prohibited: [],
-      annexI: 'none',         // none | A | B
+      annexI: "none",
       annexIThirdParty: false,
       annexIII: [],
       art63: [],
       profiling: false,
       transparency: [],
-      gpai: 'none'            // none | gpai | gpai-os | systemic
+      gpai: "none"
     };
   }
-
-  function status(from, today) {
-    if (!from) return { applies: true, label: 'Applies now' };
-    return from <= today
-      ? { applies: true, label: 'Applies now', from }
-      : { applies: false, label: 'Applies from ' + fmt(from), from };
+  function classify2(input, today) {
+    return toV1Result(classify(fromV1({ ...defaults(), ...input || {} }), today || LAW_REVIEWED));
   }
-
-  function fmt(iso) {
-    const [y, m, d] = iso.split('-').map(Number);
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return d + ' ' + months[m - 1] + ' ' + y;
-  }
-
-  function classify(input, today) {
-    const a = Object.assign(defaults(), input || {});
-    today = today || LAW_REVIEWED;
-    const reasons = [];
-    const obligations = [];
-    const notes = [];
-    const isProvider = a.role === 'provider' || a.role === 'both';
-    const isDeployer = a.role === 'deployer' || a.role === 'both';
-    let hrRoute = null; // 'annexI-A' | 'annexI-B' | 'annexIII'
-    let exempt = false;
-    let gpaiFlag = null;
-    const ob = (title, ref, who, from, detail) =>
-      obligations.push({ title, ref, who, detail, status: status(from, today) });
-
-    // ---- 1. Scope -------------------------------------------------------
-    if (!a.isAI) {
-      reasons.push({ text: 'The system does not meet the definition of an AI system: it does not infer from inputs how to generate outputs with some autonomy.', ref: 'Art. 3(1)' });
-      return finish('out-of-scope');
-    }
-    if (!a.euNexus) {
-      reasons.push({ text: 'The system is not placed on the EU market or put into service in the EU, and its output is not used in the EU.', ref: 'Art. 2(1)' });
-      return finish('out-of-scope');
-    }
-    const prohibitedHits = byId(PROHIBITED, a.prohibited);
-    const exclusionText = {
-      military: ['Used exclusively for military, defence or national security purposes.', 'Art. 2(3)'],
-      research: ['Developed and put into service solely for scientific research and development.', 'Art. 2(6)'],
-      personal: ['Used by a natural person in a purely personal, non-professional activity.', 'Art. 2(10)']
-    };
-    if (exclusionText[a.exclusion]) {
-      if (a.exclusion === 'personal' && isProvider) {
-        notes.push({ text: 'The personal-use exclusion only covers deployers. As a provider you remain in scope.', ref: 'Art. 2(10)' });
-      } else {
-        reasons.push({ text: exclusionText[a.exclusion][0], ref: exclusionText[a.exclusion][1] });
-        return finish('out-of-scope');
-      }
-    }
-
-    // ---- 2. Prohibited practices ---------------------------------------
-    if (prohibitedHits.length) {
-      prohibitedHits.forEach(p => reasons.push({ text: p.label + '.', ref: p.ref }));
-      ob('Do not place on the market, put into service or use this system in the EU', 'Art. 5', 'Provider and deployer',
-        prohibitedHits.every(p => p.from) ? D.newBans : D.prohibitions,
-        'Prohibited practices carry the highest fines: up to EUR 35 million or 7% of worldwide annual turnover, whichever is higher.');
-      const futureBans = prohibitedHits.filter(p => p.from && p.from > today);
-      if (futureBans.length) notes.push({ text: 'One or more of these bans was added by the Digital Omnibus and applies from ' + fmt(D.newBans) + '.', ref: 'Reg. (EU) 2026/1744' });
-      addLiteracy();
-      return finish('prohibited');
-    }
-
-    // Open-source exclusion only holds if nothing below catches the system
-    const annexIIIHits = byId(ANNEX_III, a.annexIII);
-    const transHits = byId(TRANSPARENCY, a.transparency);
-
-    // ---- 3. High-risk ---------------------------------------------------
-    let tier = 'minimal';
-
-    if (a.annexI !== 'none' && a.annexIThirdParty) {
-      hrRoute = a.annexI === 'A' ? 'annexI-A' : 'annexI-B';
-      reasons.push({ text: 'The system is a product, or the safety component of a product, covered by EU harmonisation legislation in Annex I, Section ' + a.annexI + ', and needs third-party conformity assessment.', ref: 'Art. 6(1), Annex I' });
-    } else if (a.annexI !== 'none') {
-      notes.push({ text: 'Annex I products are only high-risk when the product needs third-party conformity assessment under its sectoral law. Self-certified products are not caught by Art. 6(1).', ref: 'Art. 6(1)(b)' });
-    }
-
-    if (!hrRoute && annexIIIHits.length) {
-      const art63Hits = byId(ART63, a.art63);
-      annexIIIHits.forEach(h => reasons.push({ text: 'Listed use case: ' + h.label.charAt(0).toLowerCase() + h.label.slice(1) + '.', ref: h.ref }));
-      if (a.profiling) {
-        reasons.push({ text: 'The system profiles natural persons, so the Art. 6(3) exemption can never apply.', ref: 'Art. 6(3), last subparagraph' });
-        hrRoute = 'annexIII';
-      } else if (art63Hits.length) {
-        exempt = true;
-        art63Hits.forEach(h => reasons.push({ text: 'Exemption claimed: ' + h.label.charAt(0).toLowerCase() + h.label.slice(1) + ', posing no significant risk of harm.', ref: h.ref }));
-      } else {
-        hrRoute = 'annexIII';
-      }
-    }
-
-    if (hrRoute) tier = 'high-risk';
-    else if (transHits.length) tier = 'limited';
-
-    if (a.exclusion === 'opensource') {
-      if (tier === 'minimal' && !exempt) {
-        reasons.push({ text: 'Released under a free and open-source licence, and not high-risk, prohibited or subject to Art. 50.', ref: 'Art. 2(12)' });
-        if (a.gpai === 'none') return finish('out-of-scope');
-      } else {
-        notes.push({ text: 'The open-source exclusion does not apply to high-risk systems, prohibited practices or systems subject to Art. 50.', ref: 'Art. 2(12)' });
-      }
-    }
-
-    // ---- 4. Obligations -------------------------------------------------
-    if (hrRoute === 'annexIII' || hrRoute === 'annexI-A') {
-      const from = hrRoute === 'annexIII' ? D.annexIII : D.annexI;
-      if (hrRoute === 'annexIII') notes.push({ text: 'Systems placed on the market before ' + fmt(D.annexIII) + ' are only caught if significantly changed afterwards. Public authorities using such legacy systems must comply by ' + fmt(D.publicLegacy) + '.', ref: 'Art. 111(2)' });
-      if (hrRoute === 'annexI-A') notes.push({ text: 'Where the Annex I sectoral law already sets equivalent or stricter AI requirements, the Commission can limit how the AI Act requirements apply.', ref: 'Reg. (EU) 2026/1744' });
-      if (isProvider) {
-        ob('Risk management system across the whole lifecycle', 'Art. 9', 'Provider', from, 'Identify, evaluate and mitigate foreseeable risks to health, safety and fundamental rights; test before release.');
-        ob('Data governance for training, validation and test data', 'Art. 10', 'Provider', from, 'Data must be relevant, representative and examined for bias. Special-category data may be processed only where strictly necessary for bias detection, with safeguards.');
-        ob('Technical documentation', 'Art. 11, Annex IV', 'Provider', from, a.sme ? 'SMEs and small mid-caps may use the simplified documentation form.' : 'Drawn up before placing on the market and kept up to date.');
-        ob('Automatic logging of events', 'Art. 12', 'Provider', from, 'Logs must allow traceability of the system\'s functioning.');
-        ob('Instructions for use and transparency to deployers', 'Art. 13', 'Provider', from, 'Capabilities, limitations, accuracy metrics and human oversight measures.');
-        ob('Human oversight by design', 'Art. 14', 'Provider', from, 'People overseeing the system must be able to understand, interpret, override and stop it.');
-        ob('Accuracy, robustness and cybersecurity', 'Art. 15', 'Provider', from, 'Declared accuracy levels, resilience to errors and to attacks such as data poisoning.');
-        ob('Quality management system', 'Art. 17', 'Provider', from, a.sme ? 'Can be implemented proportionately for SMEs and small mid-caps.' : 'Documented policies, procedures and instructions.');
-        ob('Conformity assessment, EU declaration of conformity and CE marking', 'Art. 43, 47, 48', 'Provider', from, hrRoute === 'annexI-A' ? 'Integrated into the product\'s existing sectoral conformity assessment.' : 'Most Annex III systems use internal control (Annex VI).');
-        if (hrRoute === 'annexIII') ob('Register the system in the EU database', 'Art. 49(1)', 'Provider', from, 'Before placing on the market or putting into service.');
-        ob('Post-market monitoring and serious incident reporting', 'Art. 72, 73', 'Provider', from, 'Collect performance data in use; report serious incidents to market surveillance authorities.');
-        if (!a.providerInEU) ob('Appoint an authorised representative in the EU', 'Art. 22', 'Provider', from, 'Required for providers established outside the EU.');
-      }
-      if (isDeployer) {
-        ob('Use the system according to its instructions, with competent human oversight', 'Art. 26(1)-(2)', 'Deployer', from, 'Assign oversight to people with the necessary competence, training and authority.');
-        ob('Check input data and monitor operation', 'Art. 26(4)-(5)', 'Deployer', from, 'Make sure input data is relevant and representative; suspend use and inform the provider if risks emerge.');
-        ob('Keep automatically generated logs for at least six months', 'Art. 26(6)', 'Deployer', from, null);
-        if (annexIIIHits.some(h => h.id.startsWith('emp-'))) ob('Inform workers and their representatives before workplace use', 'Art. 26(7)', 'Deployer', from, null);
-        if (hrRoute === 'annexIII') ob('Inform people that they are subject to the system when it makes or assists decisions about them', 'Art. 26(11)', 'Deployer', from, null);
-        if (hrRoute === 'annexIII') ob('Explain individual decisions on request', 'Art. 86', 'Deployer', from, 'Affected people may ask for a clear explanation of the role the AI system played in a decision.');
-        ob('Use the provider\'s information for your GDPR data protection impact assessment', 'Art. 26(9); GDPR Art. 35', 'Deployer', from, null);
-        const needsFRIA = hrRoute === 'annexIII' && (a.publicBody || annexIIIHits.some(h => h.id === 'svc-credit' || h.id === 'svc-insurance'));
-        if (needsFRIA) ob('Fundamental rights impact assessment before first use', 'Art. 27', 'Deployer', from, 'Required for public bodies and private entities providing public services, and for credit scoring and life or health insurance pricing. Can build on an existing DPIA.');
-        if (a.publicBody && hrRoute === 'annexIII') ob('Register your use in the EU database', 'Art. 49(3)', 'Deployer', from, 'Applies to public authorities and EU institutions.');
-        notes.push({ text: 'A deployer becomes a provider if it puts its own name or trademark on the system, substantially modifies it, or changes its intended purpose so that it becomes high-risk.', ref: 'Art. 25(1)' });
-      }
-    }
-
-    if (hrRoute === 'annexI-B') {
-      notes.push({ text: 'For Annex I, Section B products (e.g. vehicles, aviation, rail, marine equipment and, since the Omnibus, machinery), the AI Act requirements reach you through the sectoral legislation, not directly.', ref: 'Art. 2(2), Art. 102-109' });
-      ob('Meet the high-risk requirements as incorporated into your sectoral type-approval or safety rules', 'Art. 2(2), Art. 8-15', isProvider ? 'Provider' : 'Deployer', D.annexI, 'Track the delegated and implementing acts under the relevant sectoral law.');
-    }
-
-    if (exempt) {
-      notes.push({ text: 'The exemption is a self-assessment. Market surveillance authorities can challenge it, and a wrong assessment can lead to fines.', ref: 'Art. 80' });
-      if (isProvider) {
-        ob('Document the assessment that the system is not high-risk, before placing it on the market', 'Art. 6(4)', 'Provider', D.annexIII, 'Provide it to national authorities on request.');
-        ob('Register the system in the EU database (simplified procedure)', 'Art. 6(4), Art. 49(2)', 'Provider', D.annexIII, 'The Digital Omnibus kept this duty, with reduced information requirements.');
-      }
-      if (isDeployer && !isProvider) notes.push({ text: 'Ask your provider for its Art. 6(4) assessment and check the system\'s EU database registration.', ref: 'Art. 6(4)' });
-    }
-
-    transHits.forEach(t => {
-      const applies = t.role === 'provider' ? isProvider : isDeployer;
-      if (applies) ob(t.duty, t.ref, t.role === 'provider' ? 'Provider' : 'Deployer', D.transparency, t.detail);
-      else notes.push({ text: 'The ' + t.role + ' of this system must: ' + t.duty.charAt(0).toLowerCase() + t.duty.slice(1) + '.', ref: t.ref });
-      reasons.push({ text: 'Triggers a transparency duty: ' + t.label.charAt(0).toLowerCase() + t.label.slice(1) + '.', ref: t.ref });
-    });
-
-    // ---- 5. General-purpose AI model overlay ----------------------------
-    if (a.gpai !== 'none') {
-      if (!isProvider) {
-        notes.push({ text: 'GPAI model obligations fall on the model provider. As a downstream deployer, you are entitled to the documentation the provider must supply.', ref: 'Art. 53(1)(b)' });
-      } else {
-        gpaiFlag = a.gpai;
-        const legacy = 'Models placed on the market before 2 Aug 2025 have until ' + fmt(D.gpaiLegacy) + '.';
-        reasons.push({ text: a.gpai === 'systemic' ? 'You provide a general-purpose AI model with systemic risk (presumed above 10^25 FLOPs of training compute).' : 'You provide a general-purpose AI model.', ref: a.gpai === 'systemic' ? 'Art. 51' : 'Art. 3(63)' });
-        if (a.gpai !== 'gpai-os') {
-          ob('Technical documentation of the model for the AI Office', 'Art. 53(1)(a), Annex XI', 'GPAI provider', D.gpai, legacy);
-          ob('Information and documentation for downstream providers', 'Art. 53(1)(b), Annex XII', 'GPAI provider', D.gpai, null);
-        }
-        ob('Copyright compliance policy, including text-and-data-mining opt-outs', 'Art. 53(1)(c)', 'GPAI provider', D.gpai, 'Applies to open-source models too.');
-        ob('Public summary of training content (Commission template)', 'Art. 53(1)(d)', 'GPAI provider', D.gpai, 'Applies to open-source models too.');
-        if (a.gpai === 'systemic') {
-          ob('Model evaluation, adversarial testing and systemic risk mitigation', 'Art. 55(1)(a)-(b)', 'GPAI provider', D.gpai, null);
-          ob('Serious incident tracking and reporting to the AI Office', 'Art. 55(1)(c)', 'GPAI provider', D.gpai, null);
-          ob('Adequate cybersecurity for the model and its infrastructure', 'Art. 55(1)(d)', 'GPAI provider', D.gpai, null);
-        }
-        if (!a.providerInEU) ob('Appoint an authorised representative in the EU', 'Art. 54', 'GPAI provider', D.gpai, a.gpai === 'gpai-os' ? 'Not required for open-source models without systemic risk.' : null);
-        notes.push({ text: 'Signing the General-Purpose AI Code of Practice is a recognised way to demonstrate compliance.', ref: 'Art. 56' });
-      }
-    }
-
-    addLiteracy();
-    return finish(tier);
-
-    function addLiteracy() {
-      ob('Take measures to support AI literacy of staff who operate the system', 'Art. 4', isProvider && isDeployer ? 'Provider and deployer' : isProvider ? 'Provider' : 'Deployer', D.literacy,
-        'Revised by the Digital Omnibus: an organisational duty to support literacy, not a guaranteed level for each person.');
-    }
-
-    function finish(t) {
-      const res = {
-        tier: t,
-        tierName: TIERS[t].name,
-        tierShort: TIERS[t].short,
-        highRiskRoute: hrRoute,
-        art63Exempt: exempt,
-        gpai: gpaiFlag,
-        reasons, obligations, notes,
-        lawReviewed: LAW_REVIEWED
-      };
-      return res;
-    }
-  }
-
   function toMarkdown(a, r) {
     const lines = [];
-    lines.push('# EU AI Act classification: ' + (a.name || 'Unnamed system'));
-    if (a.description) lines.push('', a.description);
-    lines.push('', '**Result:** ' + r.tierName + (r.art63Exempt ? ' (Annex III use case, Art. 6(3) exemption claimed)' : '') + (r.gpai ? ' + GPAI model obligations' : ''));
-    lines.push('**Role:** ' + a.role + '  ', '**Law reviewed:** ' + fmt(r.lawReviewed) + ' (AI Act as amended by Reg. (EU) 2026/1744)');
-    lines.push('', '## Why');
-    r.reasons.forEach(x => lines.push('- ' + x.text + ' (' + x.ref + ')'));
+    lines.push("# EU AI Act classification: " + (a.name || "Unnamed system"));
+    if (a.description) lines.push("", a.description);
+    lines.push("", "**Result:** " + r.tierName + (r.art63Exempt ? " (Annex III use case, Art. 6(3) exemption claimed)" : "") + (r.gpai ? " + GPAI model obligations" : ""));
+    lines.push("**Role:** " + a.role + "  ", "**Law reviewed:** " + fmt(r.lawReviewed) + " (AI Act as amended by Reg. (EU) 2026/1744)");
+    lines.push("", "## Why");
+    r.reasons.forEach((x) => lines.push("- " + x.text + " (" + x.ref + ")"));
     if (r.obligations.length) {
-      lines.push('', '## Obligations');
-      r.obligations.forEach(o => lines.push('- **' + o.title + '** (' + o.ref + ') | ' + o.who + ' | ' + o.status.label + (o.detail ? '\n  ' + o.detail : '')));
+      lines.push("", "## Obligations");
+      r.obligations.forEach((o) => lines.push("- **" + o.title + "** (" + o.ref + ") | " + o.who + " | " + o.status.label + (o.detail ? "\n  " + o.detail : "")));
     }
     if (r.notes.length) {
-      lines.push('', '## Notes');
-      r.notes.forEach(n => lines.push('- ' + n.text + ' (' + n.ref + ')'));
+      lines.push("", "## Notes");
+      r.notes.forEach((n) => lines.push("- " + n.text + " (" + n.ref + ")"));
     }
-    lines.push('', '_Generated by the EU AI Act risk classifier. A screening aid, not legal advice._');
-    return lines.join('\n');
+    lines.push("", "_Generated by the EU AI Act risk classifier. A screening aid, not legal advice._");
+    return lines.join("\n");
   }
-
-  const api = { classify, toMarkdown, defaults, fmt, DATES: D, PROHIBITED, ANNEX_III, ART63, TRANSPARENCY, TIERS, LAW_REVIEWED };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.AIAct = api;
-})(typeof self !== 'undefined' ? self : this);
+  return __toCommonJS(api_exports);
+})();
 
 </script>
 <script>

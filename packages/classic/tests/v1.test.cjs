@@ -1,7 +1,7 @@
-// Run: npm test (from the repo root or packages/engine)
+// The 20 original v1 tests, unchanged, now run against the v2 engine through the v1 API.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { classify } = require('../src/engine.js');
+const { classify } = require('../src/api.ts');
 
 const TODAY = '2026-12-21';
 const run = a => classify(a, TODAY);

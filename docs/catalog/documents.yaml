@@ -13,7 +13,7 @@
 # inputs.required counts towards the completeness meter; inputs.optional does not.
 # reviewed: 2026-12-21
 
-catalog_version: 0.2.0
+catalog_version: 0.3.0
 
 waves:
   A: SME deployers and small providers (build first)

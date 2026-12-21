@@ -1,11 +1,14 @@
 {
   "name": "@cited/engine",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Deterministic EU AI Act classification engine",
+  "description": "Deterministic EU AI Act classification engine, keyed by catalog ids",
   "license": "MIT",
-  "main": "src/engine.js",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
-    "test": "node --test tests/engine.test.js"
+    "test": "vitest run"
   }
 }

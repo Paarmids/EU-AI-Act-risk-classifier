@@ -18,6 +18,8 @@
   },
   "include": [
     "packages/*/src/**/*",
-    "packages/*/test/**/*.ts"
+    "packages/*/test/**/*.ts",
+    "packages/*/tests/**/*.ts",
+    "packages/*/build.ts"
   ]
 }

@@ -1,0 +1,319 @@
+{
+  "rules_version": "1.0.0",
+  "law_reviewed": "2026-12-21",
+  "sources": {
+    "ai_act": {
+      "title": "Regulation (EU) 2024/1689 (AI Act)",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+    },
+    "omnibus": {
+      "title": "Regulation (EU) 2026/1744 (Digital Omnibus on AI)",
+      "url": "https://eur-lex.europa.eu/eli/reg/2026/1744/oj"
+    }
+  },
+  "dates": {
+    "entry_into_force": "2024-08-01",
+    "prohibitions": "2025-02-02",
+    "literacy": "2025-02-02",
+    "gpai": "2025-08-02",
+    "gpai_legacy": "2027-08-02",
+    "transparency": "2026-08-02",
+    "transparency_legacy": "2026-12-02",
+    "new_bans": "2026-12-02",
+    "annex_iii": "2027-12-02",
+    "annex_i": "2028-08-02",
+    "public_legacy": "2030-08-02"
+  },
+  "prohibited": [
+    {
+      "id": "manipulation",
+      "ref": "Art. 5(1)(a)",
+      "label": "Uses subliminal, manipulative or deceptive techniques that materially distort behaviour and are likely to cause significant harm",
+      "source": "ai_act",
+      "effective_from": "2025-02-02"
+    },
+    {
+      "id": "vulnerability",
+      "ref": "Art. 5(1)(b)",
+      "label": "Exploits vulnerabilities due to age, disability or social or economic situation, causing significant harm",
+      "source": "ai_act",
+      "effective_from": "2025-02-02"
+    },
+    {
+      "id": "social_scoring",
+      "ref": "Art. 5(1)(c)",
+      "label": "Social scoring of people based on behaviour or personal traits, leading to unjustified or disproportionate detrimental treatment",
+      "source": "ai_act",
+      "effective_from": "2025-02-02"
+    },
+    {
+      "id": "crime_prediction",
+      "ref": "Art. 5(1)(d)",
+      "label": "Predicts the risk of a person committing a crime based solely on profiling or personality traits",
+      "source": "ai_act",
+      "effective_from": "2025-02-02"
+    },
+    {
+      "id": "face_scraping",
+      "ref": "Art. 5(1)(e)",
+      "label": "Builds or expands facial recognition databases through untargeted scraping of images from the internet or CCTV",
+      "source": "ai_act",
+      "effective_from": "2025-02-02"
+    },
+    {
+      "id": "emotion_work_education",
+      "ref": "Art. 5(1)(f)",
+      "label": "Infers emotions of people in the workplace or in education (not for medical or safety reasons)",
+      "source": "ai_act",
+      "effective_from": "2025-02-02"
+    },
+    {
+      "id": "biometric_categorisation",
+      "ref": "Art. 5(1)(g)",
+      "label": "Biometric categorisation to infer race, political opinions, trade union membership, religious beliefs, sex life or sexual orientation",
+      "source": "ai_act",
+      "effective_from": "2025-02-02"
+    },
+    {
+      "id": "realtime_rbi",
+      "ref": "Art. 5(1)(h)",
+      "label": "Real-time remote biometric identification in publicly accessible spaces for law enforcement (outside the narrow exceptions)",
+      "source": "ai_act",
+      "effective_from": "2025-02-02"
+    },
+    {
+      "id": "ncii_generation",
+      "ref": "Art. 5 (added by Reg. 2026/1744)",
+      "label": "Generates realistic non-consensual intimate images or videos of identifiable people (\"nudifier\" apps)",
+      "source": "omnibus",
+      "effective_from": "2026-12-02"
+    },
+    {
+      "id": "csam_generation",
+      "ref": "Art. 5 (added by Reg. 2026/1744)",
+      "label": "Generates child sexual abuse material",
+      "source": "omnibus",
+      "effective_from": "2026-12-02"
+    }
+  ],
+  "annex_iii": [
+    {
+      "id": "bio_rbi",
+      "area": "Biometrics",
+      "ref": "Annex III, 1(a)",
+      "label": "Remote biometric identification (not mere identity verification)",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "bio_cat",
+      "area": "Biometrics",
+      "ref": "Annex III, 1(b)",
+      "label": "Biometric categorisation by sensitive or protected attributes",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "bio_emo",
+      "area": "Biometrics",
+      "ref": "Annex III, 1(c)",
+      "label": "Emotion recognition",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "infra",
+      "area": "Critical infrastructure",
+      "ref": "Annex III, 2",
+      "label": "Safety component in critical digital infrastructure, road traffic, or supply of water, gas, heating or electricity",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "edu_access",
+      "area": "Education",
+      "ref": "Annex III, 3(a)",
+      "label": "Decides access or admission to education or vocational training",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "edu_eval",
+      "area": "Education",
+      "ref": "Annex III, 3(b)-(c)",
+      "label": "Evaluates learning outcomes or assesses the level of education a person will receive",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "edu_proctor",
+      "area": "Education",
+      "ref": "Annex III, 3(d)",
+      "label": "Monitors students for prohibited behaviour during tests",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "emp_recruit",
+      "area": "Employment",
+      "ref": "Annex III, 4(a)",
+      "label": "Recruitment or selection: targeted job ads, filtering applications, evaluating candidates",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "emp_manage",
+      "area": "Employment",
+      "ref": "Annex III, 4(b)",
+      "label": "Decisions on promotion, termination, task allocation, or monitoring and evaluating workers",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "svc_benefits",
+      "area": "Essential services",
+      "ref": "Annex III, 5(a)",
+      "label": "Used by public authorities to assess eligibility for public benefits and services",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "svc_credit",
+      "area": "Essential services",
+      "ref": "Annex III, 5(b)",
+      "label": "Creditworthiness assessment or credit scoring of natural persons (not fraud detection)",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "svc_insurance",
+      "area": "Essential services",
+      "ref": "Annex III, 5(c)",
+      "label": "Risk assessment and pricing for life or health insurance",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "svc_emergency",
+      "area": "Essential services",
+      "ref": "Annex III, 5(d)",
+      "label": "Evaluates or classifies emergency calls, dispatches emergency services, or triages patients",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "law",
+      "area": "Law enforcement",
+      "ref": "Annex III, 6",
+      "label": "Used by or for law enforcement: victim risk, polygraphs, evidence reliability, re-offending risk, profiling in investigations",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "migration",
+      "area": "Migration and borders",
+      "ref": "Annex III, 7",
+      "label": "Migration, asylum or border control: risk assessment, application examination, detection or identification",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "justice",
+      "area": "Justice and democracy",
+      "ref": "Annex III, 8(a)",
+      "label": "Assists a judicial authority (or ADR) in researching and interpreting facts and law, or applying the law",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "elections",
+      "area": "Justice and democracy",
+      "ref": "Annex III, 8(b)",
+      "label": "Intended to influence the outcome of an election or referendum, or voting behaviour",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    }
+  ],
+  "art63": [
+    {
+      "id": "narrow_procedural",
+      "ref": "Art. 6(3)(a)",
+      "label": "Performs a narrow procedural task",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "improves_human_result",
+      "ref": "Art. 6(3)(b)",
+      "label": "Improves the result of a previously completed human activity",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "detects_patterns",
+      "ref": "Art. 6(3)(c)",
+      "label": "Detects decision-making patterns or deviations, without replacing or influencing the human assessment absent proper human review",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    },
+    {
+      "id": "preparatory",
+      "ref": "Art. 6(3)(d)",
+      "label": "Performs a preparatory task to an assessment relevant to an Annex III use case",
+      "source": "ai_act",
+      "effective_from": "2027-12-02"
+    }
+  ],
+  "transparency": [
+    {
+      "id": "chatbot",
+      "role": "provider",
+      "ref": "Art. 50(1)",
+      "label": "Interacts directly with people (chatbot, voice agent)",
+      "duty": "Tell people they are interacting with an AI system",
+      "detail": "Build the disclosure into the design, unless it is obvious from the context.",
+      "source": "ai_act",
+      "effective_from": "2026-08-02"
+    },
+    {
+      "id": "synthetic_content",
+      "role": "provider",
+      "ref": "Art. 50(2)",
+      "label": "Generates synthetic audio, images, video or text",
+      "duty": "Mark outputs as AI-generated in a machine-readable, detectable way",
+      "detail": "For example watermarks or metadata. Systems placed on the market before 2 Aug 2026 had until 2 Dec 2026.",
+      "source": "ai_act",
+      "effective_from": "2026-08-02"
+    },
+    {
+      "id": "emotion_or_biometric",
+      "role": "deployer",
+      "ref": "Art. 50(3)",
+      "label": "Is used for emotion recognition or biometric categorisation of people",
+      "duty": "Inform the people exposed to the system that it is operating",
+      "detail": "Process their personal data in line with the GDPR.",
+      "source": "ai_act",
+      "effective_from": "2026-08-02"
+    },
+    {
+      "id": "deepfake",
+      "role": "deployer",
+      "ref": "Art. 50(4)",
+      "label": "Produces deepfakes (realistic image, audio or video of real people, places or events)",
+      "duty": "Disclose that the content is artificially generated or manipulated",
+      "detail": "A lighter duty applies to evidently artistic, satirical or fictional works.",
+      "source": "ai_act",
+      "effective_from": "2026-08-02"
+    },
+    {
+      "id": "public_interest_text",
+      "role": "deployer",
+      "ref": "Art. 50(4)",
+      "label": "Publishes AI-generated text to inform the public on matters of public interest",
+      "duty": "Disclose that the text is AI-generated",
+      "detail": "Not needed if the text had human review and someone holds editorial responsibility.",
+      "source": "ai_act",
+      "effective_from": "2026-08-02"
+    }
+  ]
+}

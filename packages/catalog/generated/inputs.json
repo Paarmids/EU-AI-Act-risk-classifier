@@ -1,5 +1,5 @@
 {
-  "catalog_version": "0.2.0",
+  "catalog_version": "0.3.0",
   "groups": [
     {
       "id": "org",
@@ -163,6 +163,7 @@
     {
       "id": "org.modifications",
       "group": "org",
+      "classifier": true,
       "ask_when": "answers.org.roles includes deployer",
       "type": "multi_enum",
       "options": [
@@ -175,8 +176,7 @@
       "sources": [
         "FLI E2",
         "Art. 25(1)"
-      ],
-      "classifier": false
+      ]
     },
     {
       "id": "sys.name",
@@ -392,6 +392,13 @@
       "group": "prohibited",
       "classifier": true,
       "type": "multi_enum",
+      "label": "Prohibited practices the system performs",
+      "sources": [
+        "FLI R3",
+        "Art. 5",
+        "Reg. 2026/1744"
+      ],
+      "scope": "system",
       "options": [
         "manipulation",
         "vulnerability",
@@ -404,13 +411,7 @@
         "ncii_generation",
         "csam_generation"
       ],
-      "label": "Prohibited practices the system performs",
-      "sources": [
-        "FLI R3",
-        "Art. 5",
-        "Reg. 2026/1744"
-      ],
-      "scope": "system"
+      "options_from": "rules.prohibited"
     },
     {
       "id": "hr.annex_i",
@@ -480,18 +481,19 @@
       "ask_when": "not answers.hr.annex_iii is_empty",
       "classifier": true,
       "type": "multi_enum",
+      "label": "Art. 6(3) conditions met",
+      "sources": [
+        "FLI HR5",
+        "Art. 6(3)"
+      ],
+      "scope": "system",
       "options": [
         "narrow_procedural",
         "improves_human_result",
         "detects_patterns",
         "preparatory"
       ],
-      "label": "Art. 6(3) conditions met",
-      "sources": [
-        "FLI HR5",
-        "Art. 6(3)"
-      ],
-      "scope": "system"
+      "options_from": "rules.art63"
     },
     {
       "id": "hr.significant_risk_reasoning",
@@ -524,6 +526,12 @@
       "group": "transparency",
       "classifier": true,
       "type": "multi_enum",
+      "label": "Transparency triggers",
+      "sources": [
+        "FLI R4",
+        "Art. 50"
+      ],
+      "scope": "system",
       "options": [
         "chatbot",
         "synthetic_content",
@@ -531,12 +539,7 @@
         "deepfake",
         "public_interest_text"
       ],
-      "label": "Transparency triggers",
-      "sources": [
-        "FLI R4",
-        "Art. 50"
-      ],
-      "scope": "system"
+      "options_from": "rules.transparency"
     },
     {
       "id": "gpai.status",
@@ -668,13 +671,13 @@
     {
       "id": "people.workers_affected",
       "group": "people",
+      "classifier": true,
       "type": "boolean",
       "label": "Workers are affected",
       "sources": [
         "Art. 26(7)"
       ],
-      "scope": "system",
-      "classifier": false
+      "scope": "system"
     },
     {
       "id": "risk.items",

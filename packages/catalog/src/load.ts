@@ -13,7 +13,7 @@ export const REPO_DIR = join(PACKAGE_DIR, '..', '..');
 export const DEFAULT_PATHS = {
   inputs: join(REPO_DIR, 'docs/catalog/inputs.yaml'),
   documents: join(REPO_DIR, 'docs/catalog/documents.yaml'),
-  rules: join(PACKAGE_DIR, 'stubs/rules.yaml'),
+  rules: join(REPO_DIR, 'packages/rules/rules.yaml'),
 };
 
 export type Scope = 'org' | 'system';
@@ -53,7 +53,7 @@ export interface Document {
 export interface RawCatalog {
   inputs: { catalog_version: string; groups: Group[]; inputs: Input[] };
   documents: { catalog_version: string; waves: Record<string, string>; documents: Document[] };
-  rules: Record<string, { id: string; ref: string }[]>;
+  rules: Record<string, unknown>;
 }
 
 /** An input with its scope and options filled in. */
@@ -119,7 +119,7 @@ export function validate(raw: RawCatalog): LoadResult {
     if (i.options_ref) {
       const list = raw.rules[i.options_ref.slice('rules.'.length)];
       if (!Array.isArray(list)) errors.push(`${i.id}: options_ref "${i.options_ref}" not found in rules`);
-      else options = list.map(x => x.id);
+      else options = list.map((x: { id: string }) => x.id);
     }
     const { options_ref, ...rest } = i;
     return {

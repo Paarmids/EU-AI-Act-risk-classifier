@@ -8,7 +8,6 @@ Loads and checks the two catalogs in `docs/catalog/`, and compiles them for the 
 | `src/load.ts` | Reads the YAML, validates it against the schemas, then checks what a schema cannot: unique ids, groups, globs, required vs optional, expressions, `options_ref` |
 | `src/expr.ts` | The expression language below: parser, type checker, evaluator |
 | `src/build.ts` | Writes `generated/inputs.json`, `generated/documents.json` and `src/generated/types.ts` |
-| `stubs/rules.yaml` | The Annex III ids that `hr.annex_iii` takes its options from, until Phase 2 creates `packages/rules/rules.yaml` |
 
 ```bash
 npm run build -w packages/catalog   # after any change to docs/catalog/*.yaml
@@ -19,7 +18,7 @@ The generated files are committed. CI rebuilds them and fails if they differ, so
 
 ## The catalogs in brief
 
-**Inputs** (`inputs.yaml`). Each input has an `id` (`group.name`), a `type` and, for `enum` and `multi_enum`, `options` or an `options_ref` into the rules. Three fields drive the wizard:
+**Inputs** (`inputs.yaml`). Each input has an `id` (`group.name`), a `type` and, for `enum` and `multi_enum`, `options` or an `options_ref` into `packages/rules/rules.yaml` (`rules.annex_iii`, `rules.prohibited`, `rules.art63`, `rules.transparency`), so the law's lists live in one place. Three fields drive the wizard:
 
 - `scope`: `org` (asked once per organisation) or `system` (once per system). Defaults to the group's `scope`.
 - `classifier: true`: the rules engine reads it.

@@ -3,6 +3,9 @@
  * Regulation (EU) 2024/1689, as amended by the Digital Omnibus on AI
  * (Regulation (EU) 2026/1744, in force 27 July 2026).
  *
+ * FROZEN v1 reference, used only by the golden tests in packages/engine/tests.
+ * Do not edit. The live engine is packages/engine/src/engine.ts.
+ *
  * Pure function: classify(answers, today) -> result.
  * No network calls, no LLM. Every conclusion carries the article it rests on.
  * Law last reviewed: 21 December 2026. Not legal advice.

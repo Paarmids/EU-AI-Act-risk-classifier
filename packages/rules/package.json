@@ -1,0 +1,16 @@
+{
+  "name": "@cited/rules",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The legal tables and dates the engine decides from, each with its source",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/rules.ts",
+    "./rules.json": "./generated/rules.json"
+  },
+  "scripts": {
+    "build": "node src/rules.ts",
+    "test": "vitest run"
+  }
+}

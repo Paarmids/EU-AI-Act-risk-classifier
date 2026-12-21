@@ -11,7 +11,7 @@
 #   ask_when    Expression (grammar: packages/catalog/README.md). The input is only
 #               asked, and only counts towards completeness, when this holds.
 
-catalog_version: 0.2.0
+catalog_version: 0.3.0
 
 groups:
   - id: org
@@ -101,6 +101,7 @@ inputs:
     sources: [FLI E1, Art. 3]
   - id: org.modifications
     group: org
+    classifier: true
     ask_when: "answers.org.roles includes deployer"
     type: multi_enum
     options: [own_name_or_trademark, changed_intended_purpose, substantial_modification]
@@ -200,7 +201,7 @@ inputs:
     group: prohibited
     classifier: true
     type: multi_enum
-    options: [manipulation, vulnerability, social_scoring, crime_prediction, face_scraping, emotion_work_education, biometric_categorisation, realtime_rbi, ncii_generation, csam_generation]
+    options_ref: rules.prohibited
     label: Prohibited practices the system performs
     sources: [FLI R3, Art. 5, Reg. 2026/1744]
 
@@ -231,7 +232,7 @@ inputs:
     ask_when: "not answers.hr.annex_iii is_empty"
     classifier: true
     type: multi_enum
-    options: [narrow_procedural, improves_human_result, detects_patterns, preparatory]
+    options_ref: rules.art63
     label: Art. 6(3) conditions met
     sources: [FLI HR5, Art. 6(3)]
   - id: hr.significant_risk_reasoning
@@ -253,7 +254,7 @@ inputs:
     group: transparency
     classifier: true
     type: multi_enum
-    options: [chatbot, synthetic_content, emotion_or_biometric, deepfake, public_interest_text]
+    options_ref: rules.transparency
     label: Transparency triggers
     sources: [FLI R4, Art. 50]
 
@@ -313,6 +314,7 @@ inputs:
     sources: [Art. 27(1)(c), Commission draft FRIA template]
   - id: people.workers_affected
     group: people
+    classifier: true
     type: boolean
     label: Workers are affected
     sources: [Art. 26(7)]

@@ -35,7 +35,7 @@ Checked against the repo on 2026-12-21.
 | `package.json` | No dependencies, `engines: node >=18`. | Phase 0 adds the toolchain and raises the floor to Node 22. |
 | (none) | Not a git repository; no CI; not on GitHub. | Phase 0 creates the repo and CI. The plan's "CI on every push" needs this first. |
 
-Phase 0 (done) moved `src/engine.js` and `tests/` to `packages/engine/`; the paths in this table are as they were before.
+Phase 0 moved `src/engine.js` and `tests/` to `packages/engine/`. Phase 2 replaced the engine with `packages/engine/src/engine.ts`, froze v1 as `packages/engine/legacy/engine.v1.cjs`, and moved the page to `packages/classic/`. The paths in this table are as they were before.
 
 ### Catalog checks (scripted)
 
@@ -140,13 +140,18 @@ Each phase is one `/ce:work` session ending in green tests and a `/ce:review`. W
   - The v1 answer keys are mapped to catalog ids in the engine-link test; Phase 2 moves that map into `v1-adapter.ts`.
 
 ### Phase 2: Rules and engine on the catalog (weeks 2-3)
-- [ ] `packages/rules/rules.yaml`: the four tables and the dates from `engine.js`, each entry with `ref`, `source_url`, `effective_from`, using catalog ids.
-- [ ] Port `engine.js` to TS reading rules JSON; answers keyed by catalog ids; `v1-adapter.ts` maps old answers.
-- [ ] Golden tests: the 20 v1 tests pass through the adapter; plus an enumerated matrix (every role x tier route x each Annex III id x profiling on/off) proving v1 and v2 give the same tier, route and obligation refs, except the intended legal fixes, listed explicitly in the test.
-- [ ] Legal fixes 1-4 above, each with a test and a `/ce:compound` note.
-- [ ] `applicableDocuments(answers, result)` and `completeness()`.
-- [ ] Rebuild `packages/classic` from the TS engine; the free page must look and behave as before.
+- [x] `packages/rules/rules.yaml`: the four tables and the dates from `engine.js`, each entry with `ref`, `source`, `effective_from`, using catalog ids. Sources are named once at the top (`ai_act`, `omnibus`, with their EUR-Lex ELI links) and each entry points to one, instead of repeating a `source_url`. The catalog now takes `prohibited.practices`, `hr.art63_conditions` and `tr.triggers` options from it too.
+- [x] Port `engine.js` to TS reading rules JSON (`packages/engine/src/engine.ts`); answers keyed by catalog ids; `v1-adapter.ts` maps old answers and results.
+- [x] Golden tests: the 20 v1 tests pass unchanged through the adapter (`packages/classic/tests/v1.test.cjs`); a matrix of 49,440 answer and date combinations proves v1 (frozen in `packages/engine/legacy/engine.v1.cjs`) and v2 give identical results, text and dates included, apart from fix 1, patched in by name.
+- [x] Legal fixes 1-5 above, plus the Art. 2(4) exclusion the catalog already offered, each with tests (`legal-fixes.test.ts`, `documents.test.ts`) and a note in `docs/solutions/legal-modelling/`.
+- [x] `applicableDocuments(answers, result)` and `completeness()` (`packages/engine/src/documents.ts`).
+- [x] Rebuild `packages/classic` from the TS engine; the free page must look and behave as before. Checked in Chromium against the old page: identical form, header, footer, API and exports, and identical results in 63 of 64 scripted interactions; the 64th is fix 1 (no Art. 86 for critical infrastructure).
 - Success: CV screening preset -> classification report, literacy plan, inventory, Wave B provider docs; bank credit preset -> FRIA, FRIA notification, DPIA, notice to affected persons, decision explanation, oversight record.
+- Done 2026-12-21: 130 tests in total (rules 11, catalog 56, engine 43, v1 20).
+- Decisions made in Phase 2:
+  - Documents for prohibited and out-of-scope systems are limited to the classification report and the inventory entry, but the engine still lists Art. 4 for prohibited systems, as v1 did.
+  - For the bank preset, the DPIA applies only once `priv.personal_data` is answered; the engine does not assume personal data.
+  - `result.roles` carries the effective roles after Art. 25(1), and document rules such as `role.provider` read it.
 
 ### Phase 3: Generated intake and inventory (weeks 4-5)
 - [ ] Wizard renders from `inputs.json`, grouped, applying `ask_when` and the "needed by something" rule.
