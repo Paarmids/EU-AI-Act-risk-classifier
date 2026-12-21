@@ -2,39 +2,63 @@
 # Every input the AI Act, the Commission's templates and the funded competitors ask for,
 # normalised so each is asked ONCE and reused by every document that needs it.
 # Competitor references describe public product pages only; no proprietary wording is copied.
-# catalog_version: 0.1.0  reviewed: 2026-12-21
+# reviewed: 2026-12-21
+#
+# Per input (schema: packages/catalog/schema/inputs.schema.json):
+#   scope       org | system. Asked once per organisation or once per system.
+#               Defaults to the group's scope.
+#   classifier  true if the rules engine reads it. Always asked when ask_when holds.
+#   ask_when    Expression (grammar: packages/catalog/README.md). The input is only
+#               asked, and only counts towards completeness, when this holds.
+
+catalog_version: 0.2.0
 
 groups:
   - id: org
     label: Organisation
+    scope: org
   - id: system
     label: System identity
+    scope: system
   - id: scope
     label: Scope
+    scope: system
   - id: prohibited
     label: Prohibited practices
+    scope: system
   - id: highrisk
     label: High-risk classification
+    scope: system
   - id: transparency
     label: Transparency triggers
+    scope: system
   - id: gpai
     label: General-purpose AI model
+    scope: system
   - id: deployment
     label: Deployment context
+    scope: system
   - id: people
     label: Affected people
+    scope: system
   - id: risk
     label: Risks and rights
+    scope: system
   - id: oversight
     label: Human oversight and mitigation
+    scope: system
   - id: privacy
     label: Data protection
+    scope: system
   - id: technical
     label: Technical evidence
+    scope: system
   - id: conformity
     label: Conformity and operations
+    scope: system
   - id: literacy
     label: AI literacy
+    scope: org
 
 inputs:
   # ---- Organisation ----
@@ -45,6 +69,7 @@ inputs:
     sources: [Annex VIII]
   - id: org.eu_established
     group: org
+    classifier: true
     type: boolean
     label: Established in the EU
     sources: [FLI S1, Art. 22]
@@ -55,28 +80,32 @@ inputs:
     sources: [Annex VIII]
   - id: org.size
     group: org
+    classifier: true
     type: enum
     options: [sme, small_midcap, other]
     label: Company size
     sources: [Reg. 2026/1744]
   - id: org.public_role
     group: org
+    classifier: true
     type: boolean
     label: Public body, or private entity providing public services
     sources: [FLI R5, Art. 27]
   - id: org.roles
     group: org
+    classifier: true
     type: multi_enum
     options: [provider, deployer, importer, distributor, product_manufacturer, authorised_representative]
     label: Role for this system
-    per_system: true
+    scope: system
     sources: [FLI E1, Art. 3]
   - id: org.modifications
     group: org
+    ask_when: "answers.org.roles includes deployer"
     type: multi_enum
     options: [own_name_or_trademark, changed_intended_purpose, substantial_modification]
     label: Changes made to a system supplied by someone else
-    per_system: true
+    scope: system
     sources: [FLI E2, Art. 25(1)]
 
   # ---- System identity ----
@@ -103,6 +132,7 @@ inputs:
     sources: [Credo AI registry]
   - id: sys.vendor
     group: system
+    ask_when: "answers.sys.sourcing in [bought, used_as_service]"
     type: text
     label: Vendor or provider name
     sources: [Credo AI vendor portal, trail vendor management]
@@ -147,16 +177,19 @@ inputs:
   # ---- Scope ----
   - id: scope.is_ai_system
     group: scope
+    classifier: true
     type: boolean
     label: Meets the AI system definition
     sources: [Art. 3(1), Commission guidelines on the AI system definition]
   - id: scope.eu_nexus
     group: scope
+    classifier: true
     type: boolean
     label: Placed on the EU market, put into service in the EU, or output used in the EU
     sources: [FLI S1, Art. 2(1)]
   - id: scope.exclusion
     group: scope
+    classifier: true
     type: enum
     options: [none, military, third_country_law_enforcement, research, open_source, personal]
     label: Applicable exclusion
@@ -165,6 +198,7 @@ inputs:
   # ---- Prohibited ----
   - id: prohibited.practices
     group: prohibited
+    classifier: true
     type: multi_enum
     options: [manipulation, vulnerability, social_scoring, crime_prediction, face_scraping, emotion_work_education, biometric_categorisation, realtime_rbi, ncii_generation, csam_generation]
     label: Prohibited practices the system performs
@@ -173,34 +207,43 @@ inputs:
   # ---- High-risk ----
   - id: hr.annex_i
     group: highrisk
+    classifier: true
     type: enum
     options: [none, section_a, section_b]
     label: Annex I product category
     sources: [FLI HR1, FLI HR2]
   - id: hr.third_party_assessment
     group: highrisk
+    ask_when: "answers.hr.annex_i != none"
+    classifier: true
     type: boolean
     label: Product needs third-party conformity assessment
     sources: [FLI HR3, Art. 6(1)(b)]
   - id: hr.annex_iii
     group: highrisk
+    classifier: true
     type: multi_enum
     label: Annex III use cases
     options_ref: rules.annex_iii
     sources: [FLI HR4, Annex III]
   - id: hr.art63_conditions
     group: highrisk
+    ask_when: "not answers.hr.annex_iii is_empty"
+    classifier: true
     type: multi_enum
     options: [narrow_procedural, improves_human_result, detects_patterns, preparatory]
     label: Art. 6(3) conditions met
     sources: [FLI HR5, Art. 6(3)]
   - id: hr.significant_risk_reasoning
     group: highrisk
+    ask_when: "not answers.hr.art63_conditions is_empty"
     type: longtext
     label: Why the system poses no significant risk of harm
     sources: [Art. 6(3), Art. 6(4)]
   - id: hr.profiling
     group: highrisk
+    ask_when: "not answers.hr.annex_iii is_empty"
+    classifier: true
     type: boolean
     label: Profiles natural persons
     sources: [FLI HR5, Art. 6(3)]
@@ -208,6 +251,7 @@ inputs:
   # ---- Transparency ----
   - id: tr.triggers
     group: transparency
+    classifier: true
     type: multi_enum
     options: [chatbot, synthetic_content, emotion_or_biometric, deepfake, public_interest_text]
     label: Transparency triggers
@@ -216,29 +260,34 @@ inputs:
   # ---- GPAI ----
   - id: gpai.status
     group: gpai
+    classifier: true
     type: enum
     options: [none, gpai, gpai_open_source, systemic]
     label: General-purpose AI model provided
     sources: [FLI R1, Art. 51, Art. 53]
   - id: gpai.training_compute
     group: gpai
+    ask_when: "answers.gpai.status != none"
     type: number
     unit: FLOP
     label: Cumulative training compute
     sources: [FLI R1, Art. 51(2)]
   - id: gpai.data_sources
     group: gpai
+    ask_when: "answers.gpai.status != none"
     type: list
     fields: [source_type, modality, description, size_range]
     label: Training data by source type
     sources: [Commission training-content template, Art. 53(1)(d)]
   - id: gpai.tdm_optout
     group: gpai
+    ask_when: "answers.gpai.status != none"
     type: longtext
     label: How text-and-data-mining opt-outs are respected
     sources: [Commission training-content template, Art. 53(1)(c)]
   - id: gpai.illegal_content
     group: gpai
+    ask_when: "answers.gpai.status != none"
     type: longtext
     label: Measures to remove illegal content from training data
     sources: [Commission training-content template]
@@ -301,6 +350,7 @@ inputs:
   # ---- Privacy ----
   - id: priv.existing_dpia
     group: privacy
+    ask_when: "answers.priv.personal_data includes_any [ordinary, special_category, criminal]"
     type: file_or_text
     label: Existing DPIA
     sources: [GDPR Art. 35, AI Act Art. 26(9), Art. 27(4)]
@@ -312,6 +362,7 @@ inputs:
     sources: [GDPR Art. 9, GDPR Art. 10]
   - id: priv.legal_basis
     group: privacy
+    ask_when: "answers.priv.personal_data includes_any [ordinary, special_category, criminal]"
     type: enum
     options: [consent, contract, legal_obligation, vital_interests, public_task, legitimate_interests]
     label: GDPR legal basis

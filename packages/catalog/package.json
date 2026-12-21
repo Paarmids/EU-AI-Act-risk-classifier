@@ -1,0 +1,17 @@
+{
+  "name": "@cited/catalog",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Input and document catalogs: schemas, loader, expression language, generated types",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./inputs.json": "./generated/inputs.json",
+    "./documents.json": "./generated/documents.json"
+  },
+  "scripts": {
+    "build": "node src/build.ts",
+    "test": "vitest run"
+  }
+}

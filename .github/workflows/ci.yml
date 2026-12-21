@@ -17,5 +17,5 @@ jobs:
       - run: npm test
       - run: npm run typecheck
       - run: npm run build
-      - name: Check the committed index.html is up to date
-        run: git diff --exit-code index.html
+      - name: Check the committed build outputs are up to date
+        run: git diff --exit-code index.html packages/catalog/generated packages/catalog/src/generated

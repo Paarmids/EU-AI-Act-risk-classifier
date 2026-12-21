@@ -1,0 +1,965 @@
+{
+  "catalog_version": "0.2.0",
+  "groups": [
+    {
+      "id": "org",
+      "label": "Organisation",
+      "scope": "org"
+    },
+    {
+      "id": "system",
+      "label": "System identity",
+      "scope": "system"
+    },
+    {
+      "id": "scope",
+      "label": "Scope",
+      "scope": "system"
+    },
+    {
+      "id": "prohibited",
+      "label": "Prohibited practices",
+      "scope": "system"
+    },
+    {
+      "id": "highrisk",
+      "label": "High-risk classification",
+      "scope": "system"
+    },
+    {
+      "id": "transparency",
+      "label": "Transparency triggers",
+      "scope": "system"
+    },
+    {
+      "id": "gpai",
+      "label": "General-purpose AI model",
+      "scope": "system"
+    },
+    {
+      "id": "deployment",
+      "label": "Deployment context",
+      "scope": "system"
+    },
+    {
+      "id": "people",
+      "label": "Affected people",
+      "scope": "system"
+    },
+    {
+      "id": "risk",
+      "label": "Risks and rights",
+      "scope": "system"
+    },
+    {
+      "id": "oversight",
+      "label": "Human oversight and mitigation",
+      "scope": "system"
+    },
+    {
+      "id": "privacy",
+      "label": "Data protection",
+      "scope": "system"
+    },
+    {
+      "id": "technical",
+      "label": "Technical evidence",
+      "scope": "system"
+    },
+    {
+      "id": "conformity",
+      "label": "Conformity and operations",
+      "scope": "system"
+    },
+    {
+      "id": "literacy",
+      "label": "AI literacy",
+      "scope": "org"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "org.name",
+      "group": "org",
+      "type": "text",
+      "label": "Legal name of the organisation",
+      "sources": [
+        "Annex VIII"
+      ],
+      "scope": "org",
+      "classifier": false
+    },
+    {
+      "id": "org.eu_established",
+      "group": "org",
+      "classifier": true,
+      "type": "boolean",
+      "label": "Established in the EU",
+      "sources": [
+        "FLI S1",
+        "Art. 22"
+      ],
+      "scope": "org"
+    },
+    {
+      "id": "org.country",
+      "group": "org",
+      "type": "country",
+      "label": "Country of establishment",
+      "sources": [
+        "Annex VIII"
+      ],
+      "scope": "org",
+      "classifier": false
+    },
+    {
+      "id": "org.size",
+      "group": "org",
+      "classifier": true,
+      "type": "enum",
+      "options": [
+        "sme",
+        "small_midcap",
+        "other"
+      ],
+      "label": "Company size",
+      "sources": [
+        "Reg. 2026/1744"
+      ],
+      "scope": "org"
+    },
+    {
+      "id": "org.public_role",
+      "group": "org",
+      "classifier": true,
+      "type": "boolean",
+      "label": "Public body, or private entity providing public services",
+      "sources": [
+        "FLI R5",
+        "Art. 27"
+      ],
+      "scope": "org"
+    },
+    {
+      "id": "org.roles",
+      "group": "org",
+      "classifier": true,
+      "type": "multi_enum",
+      "options": [
+        "provider",
+        "deployer",
+        "importer",
+        "distributor",
+        "product_manufacturer",
+        "authorised_representative"
+      ],
+      "label": "Role for this system",
+      "scope": "system",
+      "sources": [
+        "FLI E1",
+        "Art. 3"
+      ]
+    },
+    {
+      "id": "org.modifications",
+      "group": "org",
+      "ask_when": "answers.org.roles includes deployer",
+      "type": "multi_enum",
+      "options": [
+        "own_name_or_trademark",
+        "changed_intended_purpose",
+        "substantial_modification"
+      ],
+      "label": "Changes made to a system supplied by someone else",
+      "scope": "system",
+      "sources": [
+        "FLI E2",
+        "Art. 25(1)"
+      ],
+      "classifier": false
+    },
+    {
+      "id": "sys.name",
+      "group": "system",
+      "type": "text",
+      "label": "System name",
+      "sources": [
+        "Annex IV",
+        "Annex VIII",
+        "Credo AI registry",
+        "Saidot inventory",
+        "trail registry"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "sys.description",
+      "group": "system",
+      "type": "longtext",
+      "label": "What the system does and for whom",
+      "sources": [
+        "Annex IV 1(a)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "sys.intended_purpose",
+      "group": "system",
+      "type": "longtext",
+      "label": "Intended purpose",
+      "sources": [
+        "Art. 3(12)",
+        "Annex IV 1(a)",
+        "Art. 13(3)(b)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "sys.sourcing",
+      "group": "system",
+      "type": "enum",
+      "options": [
+        "built",
+        "bought",
+        "used_as_service"
+      ],
+      "label": "Built in-house, bought, or used as a service",
+      "sources": [
+        "Credo AI registry"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "sys.vendor",
+      "group": "system",
+      "ask_when": "answers.sys.sourcing in [bought, used_as_service]",
+      "type": "text",
+      "label": "Vendor or provider name",
+      "sources": [
+        "Credo AI vendor portal",
+        "trail vendor management"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "sys.lifecycle_stage",
+      "group": "system",
+      "type": "enum",
+      "options": [
+        "idea",
+        "development",
+        "testing",
+        "production",
+        "retired"
+      ],
+      "label": "Lifecycle stage",
+      "sources": [
+        "trail registry",
+        "Saidot inventory"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "sys.owner",
+      "group": "system",
+      "type": "person",
+      "label": "Accountable owner",
+      "sources": [
+        "trail",
+        "Saidot"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "sys.models",
+      "group": "system",
+      "type": "list",
+      "label": "Models used (name, provider, version)",
+      "sources": [
+        "Saidot graph",
+        "Credo AI model cards",
+        "Annex IV 1(b)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "sys.datasets",
+      "group": "system",
+      "type": "list",
+      "label": "Datasets used",
+      "sources": [
+        "Saidot graph",
+        "Credo AI dataset cards",
+        "Art. 10"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "sys.agents",
+      "group": "system",
+      "type": "list",
+      "fields": [
+        "purpose",
+        "autonomy_level",
+        "tool_access"
+      ],
+      "label": "AI agents in the system",
+      "sources": [
+        "Saidot agent catalogue"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "sys.markets",
+      "group": "system",
+      "type": "multi_country",
+      "label": "Countries where placed on the market or output used",
+      "sources": [
+        "FLI S1",
+        "Annex VIII"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "sys.product",
+      "group": "system",
+      "type": "text",
+      "label": "Product the AI is integrated into",
+      "sources": [
+        "FLI E3",
+        "FLI HR6"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "scope.is_ai_system",
+      "group": "scope",
+      "classifier": true,
+      "type": "boolean",
+      "label": "Meets the AI system definition",
+      "sources": [
+        "Art. 3(1)",
+        "Commission guidelines on the AI system definition"
+      ],
+      "scope": "system"
+    },
+    {
+      "id": "scope.eu_nexus",
+      "group": "scope",
+      "classifier": true,
+      "type": "boolean",
+      "label": "Placed on the EU market, put into service in the EU, or output used in the EU",
+      "sources": [
+        "FLI S1",
+        "Art. 2(1)"
+      ],
+      "scope": "system"
+    },
+    {
+      "id": "scope.exclusion",
+      "group": "scope",
+      "classifier": true,
+      "type": "enum",
+      "options": [
+        "none",
+        "military",
+        "third_country_law_enforcement",
+        "research",
+        "open_source",
+        "personal"
+      ],
+      "label": "Applicable exclusion",
+      "sources": [
+        "FLI R2",
+        "Art. 2"
+      ],
+      "scope": "system"
+    },
+    {
+      "id": "prohibited.practices",
+      "group": "prohibited",
+      "classifier": true,
+      "type": "multi_enum",
+      "options": [
+        "manipulation",
+        "vulnerability",
+        "social_scoring",
+        "crime_prediction",
+        "face_scraping",
+        "emotion_work_education",
+        "biometric_categorisation",
+        "realtime_rbi",
+        "ncii_generation",
+        "csam_generation"
+      ],
+      "label": "Prohibited practices the system performs",
+      "sources": [
+        "FLI R3",
+        "Art. 5",
+        "Reg. 2026/1744"
+      ],
+      "scope": "system"
+    },
+    {
+      "id": "hr.annex_i",
+      "group": "highrisk",
+      "classifier": true,
+      "type": "enum",
+      "options": [
+        "none",
+        "section_a",
+        "section_b"
+      ],
+      "label": "Annex I product category",
+      "sources": [
+        "FLI HR1",
+        "FLI HR2"
+      ],
+      "scope": "system"
+    },
+    {
+      "id": "hr.third_party_assessment",
+      "group": "highrisk",
+      "ask_when": "answers.hr.annex_i != none",
+      "classifier": true,
+      "type": "boolean",
+      "label": "Product needs third-party conformity assessment",
+      "sources": [
+        "FLI HR3",
+        "Art. 6(1)(b)"
+      ],
+      "scope": "system"
+    },
+    {
+      "id": "hr.annex_iii",
+      "group": "highrisk",
+      "classifier": true,
+      "type": "multi_enum",
+      "label": "Annex III use cases",
+      "sources": [
+        "FLI HR4",
+        "Annex III"
+      ],
+      "scope": "system",
+      "options": [
+        "bio_rbi",
+        "bio_cat",
+        "bio_emo",
+        "infra",
+        "edu_access",
+        "edu_eval",
+        "edu_proctor",
+        "emp_recruit",
+        "emp_manage",
+        "svc_benefits",
+        "svc_credit",
+        "svc_insurance",
+        "svc_emergency",
+        "law",
+        "migration",
+        "justice",
+        "elections"
+      ],
+      "options_from": "rules.annex_iii"
+    },
+    {
+      "id": "hr.art63_conditions",
+      "group": "highrisk",
+      "ask_when": "not answers.hr.annex_iii is_empty",
+      "classifier": true,
+      "type": "multi_enum",
+      "options": [
+        "narrow_procedural",
+        "improves_human_result",
+        "detects_patterns",
+        "preparatory"
+      ],
+      "label": "Art. 6(3) conditions met",
+      "sources": [
+        "FLI HR5",
+        "Art. 6(3)"
+      ],
+      "scope": "system"
+    },
+    {
+      "id": "hr.significant_risk_reasoning",
+      "group": "highrisk",
+      "ask_when": "not answers.hr.art63_conditions is_empty",
+      "type": "longtext",
+      "label": "Why the system poses no significant risk of harm",
+      "sources": [
+        "Art. 6(3)",
+        "Art. 6(4)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "hr.profiling",
+      "group": "highrisk",
+      "ask_when": "not answers.hr.annex_iii is_empty",
+      "classifier": true,
+      "type": "boolean",
+      "label": "Profiles natural persons",
+      "sources": [
+        "FLI HR5",
+        "Art. 6(3)"
+      ],
+      "scope": "system"
+    },
+    {
+      "id": "tr.triggers",
+      "group": "transparency",
+      "classifier": true,
+      "type": "multi_enum",
+      "options": [
+        "chatbot",
+        "synthetic_content",
+        "emotion_or_biometric",
+        "deepfake",
+        "public_interest_text"
+      ],
+      "label": "Transparency triggers",
+      "sources": [
+        "FLI R4",
+        "Art. 50"
+      ],
+      "scope": "system"
+    },
+    {
+      "id": "gpai.status",
+      "group": "gpai",
+      "classifier": true,
+      "type": "enum",
+      "options": [
+        "none",
+        "gpai",
+        "gpai_open_source",
+        "systemic"
+      ],
+      "label": "General-purpose AI model provided",
+      "sources": [
+        "FLI R1",
+        "Art. 51",
+        "Art. 53"
+      ],
+      "scope": "system"
+    },
+    {
+      "id": "gpai.training_compute",
+      "group": "gpai",
+      "ask_when": "answers.gpai.status != none",
+      "type": "number",
+      "unit": "FLOP",
+      "label": "Cumulative training compute",
+      "sources": [
+        "FLI R1",
+        "Art. 51(2)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "gpai.data_sources",
+      "group": "gpai",
+      "ask_when": "answers.gpai.status != none",
+      "type": "list",
+      "fields": [
+        "source_type",
+        "modality",
+        "description",
+        "size_range"
+      ],
+      "label": "Training data by source type",
+      "sources": [
+        "Commission training-content template",
+        "Art. 53(1)(d)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "gpai.tdm_optout",
+      "group": "gpai",
+      "ask_when": "answers.gpai.status != none",
+      "type": "longtext",
+      "label": "How text-and-data-mining opt-outs are respected",
+      "sources": [
+        "Commission training-content template",
+        "Art. 53(1)(c)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "gpai.illegal_content",
+      "group": "gpai",
+      "ask_when": "answers.gpai.status != none",
+      "type": "longtext",
+      "label": "Measures to remove illegal content from training data",
+      "sources": [
+        "Commission training-content template"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "dep.processes",
+      "group": "deployment",
+      "type": "longtext",
+      "label": "Processes the system is used in",
+      "sources": [
+        "Art. 27(1)(a)",
+        "Commission draft FRIA template"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "dep.period_frequency",
+      "group": "deployment",
+      "type": "text",
+      "label": "Period and frequency of use",
+      "sources": [
+        "Art. 27(1)(b)",
+        "Commission draft FRIA template"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "people.categories",
+      "group": "people",
+      "type": "multi_enum",
+      "options": [
+        "children",
+        "older_people",
+        "persons_with_disabilities",
+        "racial_or_ethnic_minorities",
+        "religious_or_belief_groups",
+        "women",
+        "lgbtiq",
+        "third_country_nationals",
+        "vulnerable_social_economic",
+        "workers",
+        "consumers",
+        "other"
+      ],
+      "label": "Categories of people likely to be affected",
+      "sources": [
+        "Art. 27(1)(c)",
+        "Commission draft FRIA template"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "people.workers_affected",
+      "group": "people",
+      "type": "boolean",
+      "label": "Workers are affected",
+      "sources": [
+        "Art. 26(7)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "risk.items",
+      "group": "risk",
+      "type": "list",
+      "fields": [
+        "description",
+        "charter_right",
+        "likelihood",
+        "severity",
+        "affected_category"
+      ],
+      "enums": {
+        "likelihood": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "severity": [
+          "low",
+          "medium",
+          "high"
+        ]
+      },
+      "label": "Specific risks of harm",
+      "sources": [
+        "Art. 27(1)(d)",
+        "Commission draft FRIA template",
+        "Credo AI risk register",
+        "Saidot library"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "ov.who",
+      "group": "oversight",
+      "type": "list",
+      "fields": [
+        "role",
+        "competence",
+        "authority_to_override",
+        "training"
+      ],
+      "label": "Who oversees the system and with what authority",
+      "sources": [
+        "Art. 14",
+        "Art. 26(2)",
+        "Art. 27(1)(e)",
+        "Commission draft FRIA template"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "mit.measures",
+      "group": "oversight",
+      "type": "list",
+      "fields": [
+        "risk_ref",
+        "measure",
+        "owner"
+      ],
+      "label": "Measures if risks materialise",
+      "sources": [
+        "Art. 27(1)(f)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "mit.complaints",
+      "group": "oversight",
+      "type": "longtext",
+      "label": "Internal governance and complaint mechanisms",
+      "sources": [
+        "Art. 27(1)(f)",
+        "Credo AI policy packs"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "priv.existing_dpia",
+      "group": "privacy",
+      "ask_when": "answers.priv.personal_data includes_any [ordinary, special_category, criminal]",
+      "type": "file_or_text",
+      "label": "Existing DPIA",
+      "sources": [
+        "GDPR Art. 35",
+        "AI Act Art. 26(9)",
+        "Art. 27(4)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "priv.personal_data",
+      "group": "privacy",
+      "type": "multi_enum",
+      "options": [
+        "none",
+        "ordinary",
+        "special_category",
+        "criminal"
+      ],
+      "label": "Personal data processed",
+      "sources": [
+        "GDPR Art. 9",
+        "GDPR Art. 10"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "priv.legal_basis",
+      "group": "privacy",
+      "ask_when": "answers.priv.personal_data includes_any [ordinary, special_category, criminal]",
+      "type": "enum",
+      "options": [
+        "consent",
+        "contract",
+        "legal_obligation",
+        "vital_interests",
+        "public_task",
+        "legitimate_interests"
+      ],
+      "label": "GDPR legal basis",
+      "sources": [
+        "GDPR Art. 6"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "tech.data_governance",
+      "group": "technical",
+      "type": "longtext",
+      "label": "Data sources, collection, labelling and bias examination",
+      "sources": [
+        "Art. 10",
+        "Annex IV 2(d)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "tech.accuracy_metrics",
+      "group": "technical",
+      "type": "list",
+      "fields": [
+        "metric",
+        "value",
+        "population"
+      ],
+      "label": "Accuracy and performance metrics",
+      "sources": [
+        "Art. 15",
+        "Annex IV 3",
+        "Art. 13(3)(b)(ii)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "tech.robustness_security",
+      "group": "technical",
+      "type": "longtext",
+      "label": "Robustness and cybersecurity measures",
+      "sources": [
+        "Art. 15"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "tech.logging",
+      "group": "technical",
+      "type": "longtext",
+      "label": "Logging capability and retention",
+      "sources": [
+        "Art. 12",
+        "Art. 19",
+        "Art. 26(6)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "tech.compute_lifetime",
+      "group": "technical",
+      "type": "longtext",
+      "label": "Compute and hardware needs, expected lifetime, maintenance",
+      "sources": [
+        "Art. 13(3)(e)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "tech.training_runs",
+      "group": "technical",
+      "type": "integration",
+      "label": "Training runs and evaluation results",
+      "sources": [
+        "trail MLflow integration",
+        "Annex IV 2(g)"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "conf.standards",
+      "group": "conformity",
+      "type": "list",
+      "label": "Harmonised standards or common specifications applied",
+      "sources": [
+        "Art. 40",
+        "Art. 41",
+        "Annex IV 7"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "conf.route",
+      "group": "conformity",
+      "type": "enum",
+      "options": [
+        "internal_control",
+        "notified_body",
+        "sectoral"
+      ],
+      "label": "Conformity assessment route",
+      "sources": [
+        "Art. 43"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "ops.pmm_data",
+      "group": "conformity",
+      "type": "longtext",
+      "label": "Post-market monitoring data sources",
+      "sources": [
+        "Art. 72"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "ops.incidents",
+      "group": "conformity",
+      "type": "list",
+      "fields": [
+        "date",
+        "description",
+        "harm",
+        "corrective_action"
+      ],
+      "label": "Serious incidents",
+      "sources": [
+        "Art. 73"
+      ],
+      "scope": "system",
+      "classifier": false
+    },
+    {
+      "id": "lit.roles",
+      "group": "literacy",
+      "type": "list",
+      "fields": [
+        "role",
+        "systems_operated",
+        "technical_level",
+        "training_given",
+        "date"
+      ],
+      "label": "Staff operating AI and training given",
+      "sources": [
+        "Art. 4"
+      ],
+      "scope": "org",
+      "classifier": false
+    }
+  ]
+}

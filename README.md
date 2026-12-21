@@ -44,6 +44,8 @@ flowchart TD
 
 The engine (`packages/engine/src/engine.js`) is a **pure, deterministic function**: `classify(answers, today)` returns the tier, reasons, obligations and notes. It uses no language model, so the same input always gives the same, auditable output. The rules sit in data tables (prohibited practices, Annex III, Art. 6(3) conditions, Art. 50 duties), so a legal update is a data change, not a rewrite.
 
+The input and document catalogs in `docs/catalog/` are validated and compiled by `packages/catalog` (see its README for the schema and the expression language).
+
 The page (`src/index.src.html`) is plain HTML, CSS and JavaScript with no framework. `build.js` inlines the engine to produce a single self-contained `index.html` that runs anywhere, including GitHub Pages. Answers never leave the browser.
 
 ## Legal coverage
@@ -65,7 +67,7 @@ Law last reviewed: 21 December 2026.
 
 ## Run it
 
-Needs Node 22 or later.
+Needs Node 22.18 or later (it runs TypeScript files directly).
 
 ```bash
 npm ci          # dev tooling only; the page itself has no dependencies

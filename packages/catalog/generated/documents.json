@@ -1,0 +1,936 @@
+{
+  "catalog_version": "0.2.0",
+  "waves": {
+    "A": "SME deployers and small providers (build first)",
+    "B": "High-risk providers",
+    "C": "GPAI model providers",
+    "later": "Out of scope for v2"
+  },
+  "documents": [
+    {
+      "id": "classification_report",
+      "title": "Classification report with reasoning",
+      "legal_basis": [
+        "Art. 5",
+        "Art. 6",
+        "Art. 50"
+      ],
+      "author": "any",
+      "applies_when": "always",
+      "inputs": {
+        "required": [
+          "sys.name",
+          "org.roles",
+          "scope.is_ai_system",
+          "scope.eu_nexus",
+          "scope.exclusion",
+          "prohibited.practices",
+          "hr.annex_i",
+          "hr.third_party_assessment",
+          "hr.annex_iii",
+          "hr.art63_conditions",
+          "hr.significant_risk_reasoning",
+          "hr.profiling",
+          "tr.triggers",
+          "gpai.status"
+        ],
+        "optional": [
+          "sys.description"
+        ]
+      },
+      "seen_at": [
+        "FLI checker",
+        "Commission checker",
+        "trail",
+        "Credo AI intake"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "ai_inventory",
+      "title": "AI inventory (register of systems)",
+      "legal_basis": [
+        "ISO/IEC 42001 practice"
+      ],
+      "author": "organisation",
+      "applies_when": "always",
+      "inputs": {
+        "required": [
+          "sys.name",
+          "sys.intended_purpose",
+          "sys.sourcing",
+          "sys.lifecycle_stage",
+          "sys.owner",
+          "org.roles"
+        ],
+        "optional": [
+          "sys.description",
+          "sys.vendor",
+          "sys.models",
+          "sys.datasets",
+          "sys.agents",
+          "sys.markets",
+          "sys.product"
+        ]
+      },
+      "seen_at": [
+        "Credo AI",
+        "Saidot",
+        "trail",
+        "Modulos"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "art6_4_assessment",
+      "title": "Art. 6(4) not-high-risk assessment",
+      "legal_basis": [
+        "Art. 6(3)",
+        "Art. 6(4)"
+      ],
+      "author": "provider",
+      "triggered_by": [
+        "Art. 6(4)"
+      ],
+      "inputs": {
+        "required": [
+          "sys.name",
+          "sys.intended_purpose",
+          "hr.annex_iii",
+          "hr.art63_conditions",
+          "hr.significant_risk_reasoning",
+          "hr.profiling"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "registration_simplified",
+      "title": "Simplified EU database registration of an Art. 6(3) system",
+      "legal_basis": [
+        "Art. 49(2)",
+        "Annex VIII"
+      ],
+      "author": "provider",
+      "triggered_by": [
+        "Art. 6(4), Art. 49(2)"
+      ],
+      "inputs": {
+        "required": [
+          "org.name",
+          "org.country",
+          "sys.name",
+          "sys.intended_purpose",
+          "hr.annex_iii",
+          "hr.art63_conditions",
+          "sys.markets"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "notice_chatbot",
+      "title": "Chatbot disclosure notice",
+      "legal_basis": [
+        "Art. 50(1)"
+      ],
+      "author": "provider",
+      "triggered_by": [
+        "Art. 50(1)"
+      ],
+      "inputs": {
+        "required": [
+          "sys.name",
+          "org.name"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "Credo AI transparency pack"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "statement_synthetic_marking",
+      "title": "Synthetic content marking statement",
+      "legal_basis": [
+        "Art. 50(2)"
+      ],
+      "author": "provider",
+      "triggered_by": [
+        "Art. 50(2)"
+      ],
+      "inputs": {
+        "required": [
+          "sys.name",
+          "sys.description"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "Credo AI transparency pack"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "notice_emotion_biometric",
+      "title": "Emotion recognition or biometric categorisation notice",
+      "legal_basis": [
+        "Art. 50(3)"
+      ],
+      "author": "deployer",
+      "triggered_by": [
+        "Art. 50(3)"
+      ],
+      "inputs": {
+        "required": [
+          "org.name",
+          "sys.name",
+          "priv.personal_data",
+          "priv.legal_basis"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "disclosure_deepfake_text",
+      "title": "Deepfake and public-interest text disclosure",
+      "legal_basis": [
+        "Art. 50(4)"
+      ],
+      "author": "deployer",
+      "triggered_by": [
+        "Art. 50(4)"
+      ],
+      "inputs": {
+        "required": [
+          "org.name",
+          "sys.name"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "Credo AI transparency pack"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "ai_literacy_plan",
+      "title": "AI literacy plan and training record",
+      "legal_basis": [
+        "Art. 4"
+      ],
+      "author": "provider_and_deployer",
+      "triggered_by": [
+        "Art. 4"
+      ],
+      "inputs": {
+        "required": [
+          "org.name",
+          "lit.roles",
+          "sys.name"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "Credo AI (literacy in every pack)"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "fria",
+      "title": "Fundamental rights impact assessment",
+      "legal_basis": [
+        "Art. 27",
+        "Commission draft FRIA template (Nov 2026)"
+      ],
+      "author": "deployer",
+      "triggered_by": [
+        "Art. 27"
+      ],
+      "inputs": {
+        "required": [
+          "org.name",
+          "sys.name",
+          "sys.intended_purpose",
+          "dep.processes",
+          "dep.period_frequency",
+          "people.categories",
+          "risk.items",
+          "ov.who",
+          "mit.measures",
+          "mit.complaints"
+        ],
+        "optional": [
+          "priv.existing_dpia"
+        ]
+      },
+      "structure": [
+        "processes",
+        "period_frequency",
+        "affected_categories",
+        "risks_of_harm",
+        "human_oversight",
+        "measures_if_materialised"
+      ],
+      "seen_at": [
+        "Credo AI deployer pack"
+      ],
+      "wave": "A",
+      "note": "Track the final Commission template; draft consultation closes 15 Jan 2027."
+    },
+    {
+      "id": "fria_notification",
+      "title": "FRIA notification to the market surveillance authority",
+      "legal_basis": [
+        "Art. 27(3)"
+      ],
+      "author": "deployer",
+      "triggered_by": [
+        "Art. 27"
+      ],
+      "inputs": {
+        "required": [
+          "org.name",
+          "org.country",
+          "sys.name"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "dpia_linked",
+      "title": "DPIA linked to the FRIA",
+      "legal_basis": [
+        "GDPR Art. 35",
+        "AI Act Art. 26(9)",
+        "Art. 27(4)"
+      ],
+      "author": "deployer",
+      "applies_when": "answers.priv.personal_data includes_any [ordinary, special_category, criminal]",
+      "inputs": {
+        "required": [
+          "sys.description",
+          "priv.personal_data",
+          "priv.legal_basis",
+          "people.categories",
+          "risk.items",
+          "mit.measures"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "Awesome"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "notice_workers",
+      "title": "Worker information notice",
+      "legal_basis": [
+        "Art. 26(7)"
+      ],
+      "author": "deployer",
+      "triggered_by": [
+        "Art. 26(7)"
+      ],
+      "inputs": {
+        "required": [
+          "org.name",
+          "sys.name",
+          "sys.intended_purpose",
+          "ov.who"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "notice_affected_persons",
+      "title": "Notice to affected persons",
+      "legal_basis": [
+        "Art. 26(11)"
+      ],
+      "author": "deployer",
+      "triggered_by": [
+        "Art. 26(11)"
+      ],
+      "inputs": {
+        "required": [
+          "org.name",
+          "sys.name",
+          "sys.intended_purpose",
+          "mit.complaints"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "decision_explanation",
+      "title": "Individual decision explanation (response template)",
+      "legal_basis": [
+        "Art. 86"
+      ],
+      "author": "deployer",
+      "triggered_by": [
+        "Art. 86"
+      ],
+      "inputs": {
+        "required": [
+          "sys.name",
+          "sys.intended_purpose",
+          "ov.who"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "oversight_record",
+      "title": "Human oversight assignment record",
+      "legal_basis": [
+        "Art. 26(2)"
+      ],
+      "author": "deployer",
+      "triggered_by": [
+        "Art. 26(1)-(2)"
+      ],
+      "inputs": {
+        "required": [
+          "ov.who",
+          "sys.name"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "A"
+    },
+    {
+      "id": "vendor_questionnaire",
+      "title": "Vendor AI questionnaire and evidence request",
+      "legal_basis": [
+        "Art. 25",
+        "Art. 26"
+      ],
+      "author": "deployer",
+      "applies_when": "answers.sys.sourcing in [bought, used_as_service]",
+      "inputs": {
+        "required": [
+          "sys.vendor",
+          "sys.name",
+          "sys.intended_purpose"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "Credo AI vendor portal",
+        "trail vendor management"
+      ],
+      "wave": "B"
+    },
+    {
+      "id": "technical_documentation",
+      "title": "Technical documentation",
+      "legal_basis": [
+        "Art. 11",
+        "Annex IV"
+      ],
+      "author": "provider",
+      "triggered_by": [
+        "Art. 11, Annex IV"
+      ],
+      "inputs": {
+        "required": [
+          "sys.name",
+          "sys.description",
+          "sys.intended_purpose",
+          "sys.models",
+          "sys.datasets",
+          "sys.markets",
+          "tech.data_governance",
+          "tech.accuracy_metrics",
+          "tech.robustness_security",
+          "tech.logging",
+          "tech.compute_lifetime",
+          "conf.standards",
+          "ops.pmm_data",
+          "risk.items"
+        ],
+        "optional": [
+          "sys.vendor",
+          "sys.agents",
+          "sys.product",
+          "tech.training_runs"
+        ]
+      },
+      "structure": [
+        "general_description",
+        "elements_and_development",
+        "monitoring_functioning_control",
+        "performance_metrics",
+        "risk_management",
+        "lifecycle_changes",
+        "standards_applied",
+        "declaration_copy",
+        "post_market_plan"
+      ],
+      "seen_at": [
+        "trail",
+        "Modulos",
+        "Credo AI documentation pack"
+      ],
+      "wave": "B"
+    },
+    {
+      "id": "instructions_for_use",
+      "title": "Instructions for use",
+      "legal_basis": [
+        "Art. 13"
+      ],
+      "author": "provider",
+      "triggered_by": [
+        "Art. 13"
+      ],
+      "inputs": {
+        "required": [
+          "org.name",
+          "sys.intended_purpose",
+          "tech.accuracy_metrics",
+          "tech.robustness_security",
+          "ov.who",
+          "tech.compute_lifetime",
+          "tech.logging"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "B"
+    },
+    {
+      "id": "risk_management_file",
+      "title": "Risk management file",
+      "legal_basis": [
+        "Art. 9"
+      ],
+      "author": "provider",
+      "triggered_by": [
+        "Art. 9"
+      ],
+      "inputs": {
+        "required": [
+          "risk.items",
+          "mit.measures",
+          "people.categories"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "Saidot library",
+        "Credo AI risk register"
+      ],
+      "wave": "B"
+    },
+    {
+      "id": "data_governance_record",
+      "title": "Data governance record and dataset card",
+      "legal_basis": [
+        "Art. 10"
+      ],
+      "author": "provider",
+      "triggered_by": [
+        "Art. 10"
+      ],
+      "inputs": {
+        "required": [
+          "sys.datasets",
+          "tech.data_governance",
+          "priv.personal_data"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "Credo AI dataset cards"
+      ],
+      "wave": "B"
+    },
+    {
+      "id": "model_card",
+      "title": "Model or system card",
+      "legal_basis": [
+        "Annex IV",
+        "Art. 13 (supporting)"
+      ],
+      "author": "provider",
+      "applies_when": "role.provider",
+      "inputs": {
+        "required": [
+          "sys.models",
+          "sys.intended_purpose",
+          "tech.accuracy_metrics",
+          "risk.items"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "Credo AI model cards"
+      ],
+      "wave": "B"
+    },
+    {
+      "id": "qms_manual",
+      "title": "Quality management system manual",
+      "legal_basis": [
+        "Art. 17"
+      ],
+      "author": "provider",
+      "triggered_by": [
+        "Art. 17"
+      ],
+      "inputs": {
+        "required": [
+          "org.name",
+          "org.size",
+          "conf.standards"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "Modulos",
+        "trail"
+      ],
+      "wave": "B"
+    },
+    {
+      "id": "eu_declaration",
+      "title": "EU declaration of conformity",
+      "legal_basis": [
+        "Art. 47",
+        "Annex V"
+      ],
+      "author": "provider",
+      "triggered_by": [
+        "Art. 43, 47, 48"
+      ],
+      "inputs": {
+        "required": [
+          "org.name",
+          "org.country",
+          "sys.name",
+          "conf.standards",
+          "conf.route"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "B"
+    },
+    {
+      "id": "registration_full",
+      "title": "EU database registration pack",
+      "legal_basis": [
+        "Art. 49(1)",
+        "Annex VIII"
+      ],
+      "author": "provider",
+      "triggered_by": [
+        "Art. 49(1)"
+      ],
+      "inputs": {
+        "required": [
+          "org.name",
+          "org.country",
+          "sys.name",
+          "sys.intended_purpose",
+          "sys.markets",
+          "conf.route"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "B"
+    },
+    {
+      "id": "pmm_plan",
+      "title": "Post-market monitoring plan",
+      "legal_basis": [
+        "Art. 72"
+      ],
+      "author": "provider",
+      "triggered_by": [
+        "Art. 72, 73"
+      ],
+      "inputs": {
+        "required": [
+          "ops.pmm_data",
+          "tech.logging",
+          "risk.items"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "B"
+    },
+    {
+      "id": "incident_report",
+      "title": "Serious incident report",
+      "legal_basis": [
+        "Art. 73"
+      ],
+      "author": "provider",
+      "triggered_by": [
+        "Art. 72, 73"
+      ],
+      "inputs": {
+        "required": [
+          "ops.incidents",
+          "org.name",
+          "sys.name"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "B"
+    },
+    {
+      "id": "gpai_training_summary",
+      "title": "Public summary of training content",
+      "legal_basis": [
+        "Art. 53(1)(d)",
+        "Commission template (Jul 2025)"
+      ],
+      "author": "gpai_provider",
+      "triggered_by": [
+        "Art. 53(1)(d)"
+      ],
+      "inputs": {
+        "required": [
+          "org.name",
+          "sys.models",
+          "gpai.data_sources",
+          "gpai.tdm_optout",
+          "gpai.illegal_content"
+        ],
+        "optional": []
+      },
+      "structure": [
+        "general_information",
+        "list_of_data_sources",
+        "data_processing_aspects"
+      ],
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "C"
+    },
+    {
+      "id": "gpai_tech_doc",
+      "title": "Model technical documentation for the AI Office",
+      "legal_basis": [
+        "Art. 53(1)(a)",
+        "Annex XI"
+      ],
+      "author": "gpai_provider",
+      "triggered_by": [
+        "Art. 53(1)(a), Annex XI"
+      ],
+      "inputs": {
+        "required": [
+          "sys.models",
+          "gpai.training_compute",
+          "gpai.data_sources",
+          "tech.accuracy_metrics"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "C"
+    },
+    {
+      "id": "gpai_downstream_info",
+      "title": "Information for downstream providers",
+      "legal_basis": [
+        "Art. 53(1)(b)",
+        "Annex XII"
+      ],
+      "author": "gpai_provider",
+      "triggered_by": [
+        "Art. 53(1)(b), Annex XII"
+      ],
+      "inputs": {
+        "required": [
+          "sys.models",
+          "sys.intended_purpose",
+          "tech.accuracy_metrics"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "C"
+    },
+    {
+      "id": "gpai_copyright_policy",
+      "title": "Copyright policy",
+      "legal_basis": [
+        "Art. 53(1)(c)"
+      ],
+      "author": "gpai_provider",
+      "triggered_by": [
+        "Art. 53(1)(c)"
+      ],
+      "inputs": {
+        "required": [
+          "org.name",
+          "gpai.tdm_optout"
+        ],
+        "optional": []
+      },
+      "seen_at": [
+        "none_public"
+      ],
+      "wave": "C"
+    },
+    {
+      "id": "ropa_ai",
+      "title": "Records of processing for AI systems",
+      "legal_basis": [
+        "GDPR Art. 30"
+      ],
+      "author": "controller",
+      "wave": "later",
+      "seen_at": [
+        "trail",
+        "Awesome"
+      ],
+      "inputs": {
+        "required": [],
+        "optional": []
+      }
+    },
+    {
+      "id": "authorised_rep_mandate",
+      "title": "Authorised representative mandate",
+      "legal_basis": [
+        "Art. 22",
+        "Art. 54"
+      ],
+      "author": "non_eu_provider",
+      "wave": "later",
+      "seen_at": [
+        "none_public"
+      ],
+      "inputs": {
+        "required": [],
+        "optional": []
+      }
+    },
+    {
+      "id": "supplier_agreement",
+      "title": "Agreement with high-risk component suppliers",
+      "legal_basis": [
+        "Art. 25(4)"
+      ],
+      "author": "provider_and_supplier",
+      "wave": "later",
+      "seen_at": [
+        "Awesome (contracts)"
+      ],
+      "inputs": {
+        "required": [],
+        "optional": []
+      }
+    },
+    {
+      "id": "gpai_systemic_file",
+      "title": "Systemic-risk evaluation and incident file",
+      "legal_basis": [
+        "Art. 55"
+      ],
+      "author": "systemic_gpai_provider",
+      "wave": "later",
+      "seen_at": [
+        "none_public"
+      ],
+      "inputs": {
+        "required": [],
+        "optional": []
+      }
+    },
+    {
+      "id": "ai_policy",
+      "title": "Organisational AI policy",
+      "legal_basis": [
+        "ISO/IEC 42001 practice"
+      ],
+      "author": "organisation",
+      "wave": "later",
+      "seen_at": [
+        "trail",
+        "Awesome"
+      ],
+      "inputs": {
+        "required": [],
+        "optional": []
+      }
+    },
+    {
+      "id": "framework_mapping",
+      "title": "ISO 42001 and NIST AI RMF mapping",
+      "legal_basis": [
+        "voluntary"
+      ],
+      "author": "organisation",
+      "wave": "later",
+      "seen_at": [
+        "Credo AI",
+        "Modulos",
+        "trail"
+      ],
+      "inputs": {
+        "required": [],
+        "optional": []
+      }
+    }
+  ]
+}

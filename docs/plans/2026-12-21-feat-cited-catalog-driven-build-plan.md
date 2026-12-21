@@ -92,7 +92,7 @@ Tooling (default, change in Phase 0 if you prefer): npm workspaces, TypeScript, 
 
 1. **Generated intake.** The wizard renders from `inputs.json`. An input is shown only if (a) the classifier or an applicable document needs it and (b) its `ask_when` holds. Organisation-scoped inputs are asked once per workspace, system-scoped inputs once per system.
 2. **Applicability from obligations, not a second rulebook.** Most Wave A and B documents exist because the engine emits a specific obligation. Those documents declare `triggered_by: ["Art. 27"]` and apply exactly when `classify()` emits an obligation with that `ref` for the user's role. Only documents with no obligation behind them (`ai_inventory`, `dpia_linked`, `vendor_questionnaire`, `model_card`) keep an `applies_when`. This removes the risk of the engine saying "FRIA required" while the document list says otherwise.
-3. **A small, fixed `applies_when` grammar** for the remainder: `always`; `answers.<input_id> <op> <value>` with ops `=`, `!=`, `includes`, `includes_any [..]`, `is_empty`; `result.<field>`; `role.<role>`; combined with `and`, `or`, `not`, parentheses. A hand-written parser (about 100 lines, no `eval`), with a test per operator.
+3. **A small, fixed `applies_when` grammar** for the remainder (full spec: `packages/catalog/README.md`): `always`; `answers.<input_id> <op> <value>` with ops `=`, `!=`, `in [..]`, `includes`, `includes_any [..]`, `is_empty`; `result.<field>`; `role.<role>`; combined with `and`, `or`, `not`, parentheses. A hand-written parser (about 100 lines, no `eval`), with a test per operator.
 4. **Completeness.** Each document lists `inputs.required` and `inputs.optional`. `completeness() = filled required / required`. Missing inputs link to the exact wizard question.
 5. **Templates.** One template per document in `packages/docgen/templates/<id>.md` with front matter listing sections. Each section is `fixed` (lawyer-written text, citations injected from rules, `reviewed_on` date), `field` (direct substitution) or `drafted` (LLM-drafted from the inputs it declares only, marked as a draft for review).
 6. **Official structures.** The FRIA follows the six Art. 27(1) elements and the Commission's draft template (affected groups, low/medium/high likelihood and severity, Charter rights, oversight). The GPAI summary follows the Commission's three-section template. Both are version-pinned (`structure_version`) so the final versions can be swapped in and diffed in Phase 7.
@@ -125,13 +125,19 @@ Each phase is one `/ce:work` session ending in green tests and a `/ce:review`. W
 - Success: CI green on `main`; live URL in README.
 
 ### Phase 1: Catalog as code (week 1)
-- [ ] Apply the schema additions above to both YAML files; bump `catalog_version` to 0.2.0.
-- [ ] Rename `applies_when` expressions to the fixed grammar; replace with `triggered_by` where an engine obligation exists.
-- [ ] `packages/catalog`: JSON Schemas, loader, `build-catalog` script writing `inputs.json` and `documents.json`.
-- [ ] Generated TypeScript types (`InputId`, `DocumentId`, option unions). Pydantic models move to Phase 5, when Python exists.
-- [ ] `hr.annex_iii` keeps `options_ref: rules.annex_iii`; until Phase 2 the validator accepts it against a stub list of the 17 ids.
+- [x] Apply the schema additions above to both YAML files; bump `catalog_version` to 0.2.0 (now a YAML key, not a comment).
+- [x] Rename `applies_when` expressions to the fixed grammar; replace with `triggered_by` where an engine obligation exists (27 documents; 4 keep `applies_when`).
+- [x] `packages/catalog`: JSON Schemas, loader, build script writing `generated/inputs.json` and `generated/documents.json`; CI fails if they are stale.
+- [x] Generated TypeScript types (`InputId`, `DocumentId`, `Role`, `AnswerTypes` with option unions). Pydantic models move to Phase 5, when Python exists.
+- [x] `hr.annex_iii` keeps `options_ref: rules.annex_iii`; until Phase 2 it resolves against `packages/catalog/stubs/rules.yaml` (17 snake_case ids, tested one to one against the engine).
 - Tests: every reference resolves (globs expanded); no duplicate ids; each non-`later` document has exactly one of `triggered_by` or `applies_when`; every `applies_when` and `ask_when` parses; every input is used by the classifier or a document (fails today for `org.modifications` until Phase 2 uses it).
 - Success: `npm test` validates both catalogs; types compile.
+- Done 2026-12-21: 62 catalog tests (expression language, 18 deliberately broken catalogs, engine link) plus the 20 engine tests.
+- Decisions made in Phase 1 (record with `/ce:compound`):
+  - An unanswered input makes every comparison false and `is_empty` true, so follow-up questions appear only once their parent is answered.
+  - `fria_notification` is triggered by `Art. 27`, like the FRIA itself; `oversight_record` by `Art. 26(1)-(2)`; `pmm_plan` and `incident_report` both by `Art. 72, 73`, because the engine emits them as one obligation. If Phase 2 splits those refs, the engine-link test fails until `triggered_by` is updated.
+  - `org.modifications` and `people.workers_affected` are listed as unused in the engine-link test (`PENDING_PHASE_2`). Phase 2 must empty that list.
+  - The v1 answer keys are mapped to catalog ids in the engine-link test; Phase 2 moves that map into `v1-adapter.ts`.
 
 ### Phase 2: Rules and engine on the catalog (weeks 2-3)
 - [ ] `packages/rules/rules.yaml`: the four tables and the dates from `engine.js`, each entry with `ref`, `source_url`, `effective_from`, using catalog ids.
