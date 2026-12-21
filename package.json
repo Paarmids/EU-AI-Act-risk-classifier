@@ -1,12 +1,25 @@
 {
   "name": "eu-ai-act-risk-classifier",
   "version": "1.0.0",
+  "private": true,
   "description": "Rules-based EU AI Act risk classifier, updated for the 2026 Digital Omnibus",
   "license": "MIT",
   "author": "Parmida Afshari",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "test": "node --test tests/engine.test.js",
-    "build": "node build.js"
+    "test": "npm test --workspaces",
+    "build": "node build.js",
+    "typecheck": "tsc --noEmit"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  }
 }

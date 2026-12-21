@@ -2,7 +2,7 @@
 
 A screening tool that classifies an AI system under the EU AI Act and lists the obligations that follow, each with its article and the date it applies. It reflects the Act as amended by the **Digital Omnibus on AI (Regulation (EU) 2026/1744)**, in force since 27 July 2026.
 
-**Live demo:** _add your link here_
+**Live demo:** https://paarmids.github.io/EU-AI-Act-risk-classifier/
 
 ![Screenshot](docs/screenshot.png)
 
@@ -42,7 +42,7 @@ flowchart TD
   H & L & M & G --> O[Obligations by role and date<br/>+ GPAI overlay, Art. 51-55]
 ```
 
-The engine (`src/engine.js`) is a **pure, deterministic function**: `classify(answers, today)` returns the tier, reasons, obligations and notes. It uses no language model, so the same input always gives the same, auditable output. The rules sit in data tables (prohibited practices, Annex III, Art. 6(3) conditions, Art. 50 duties), so a legal update is a data change, not a rewrite.
+The engine (`packages/engine/src/engine.js`) is a **pure, deterministic function**: `classify(answers, today)` returns the tier, reasons, obligations and notes. It uses no language model, so the same input always gives the same, auditable output. The rules sit in data tables (prohibited practices, Annex III, Art. 6(3) conditions, Art. 50 duties), so a legal update is a data change, not a rewrite.
 
 The page (`src/index.src.html`) is plain HTML, CSS and JavaScript with no framework. `build.js` inlines the engine to produce a single self-contained `index.html` that runs anywhere, including GitHub Pages. Answers never leave the browser.
 
@@ -65,17 +65,22 @@ Law last reviewed: 21 December 2026.
 
 ## Run it
 
+Needs Node 22 or later.
+
 ```bash
+npm ci          # dev tooling only; the page itself has no dependencies
 npm test        # 20 tests covering every tier and the main edge cases
 npm run build   # writes index.html
 open index.html # or serve the folder with any static server
 ```
 
-To publish on GitHub Pages, push the repo, then enable Pages on the `main` branch root. `index.html` is the whole app.
+CI (`.github/workflows/ci.yml`) runs the tests, the type check and the build on every push, and fails if the committed `index.html` is out of date.
+
+GitHub Pages serves the `main` branch root. `index.html` is the whole app.
 
 ## Tests
 
-`tests/engine.test.js` uses Node's built-in test runner, with no dependencies. It covers the scope exclusions (including personal use applying to deployers only), every tier, the Art. 6(3) exemption and the profiling override, role-specific duties (FRIA, worker information, Art. 50(4) sitting with deployers), Annex I Sections A and B, open-source carve-outs for systems and GPAI models, and date logic before and after the Omnibus deadlines.
+`packages/engine/tests/engine.test.js` uses Node's built-in test runner, with no dependencies. It covers the scope exclusions (including personal use applying to deployers only), every tier, the Art. 6(3) exemption and the profiling override, role-specific duties (FRIA, worker information, Art. 50(4) sitting with deployers), Annex I Sections A and B, open-source carve-outs for systems and GPAI models, and date logic before and after the Omnibus deadlines.
 
 ## Limits
 

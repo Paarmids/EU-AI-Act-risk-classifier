@@ -35,6 +35,8 @@ Checked against the repo on 2026-12-21.
 | `package.json` | No dependencies, `engines: node >=18`. | Phase 0 adds the toolchain and raises the floor to Node 22. |
 | (none) | Not a git repository; no CI; not on GitHub. | Phase 0 creates the repo and CI. The plan's "CI on every push" needs this first. |
 
+Phase 0 (done) moved `src/engine.js` and `tests/` to `packages/engine/`; the paths in this table are as they were before.
+
 ### Catalog checks (scripted)
 
 - 57 inputs, 15 groups, no duplicate ids, every document input reference resolves. Wave counts match the plan.
@@ -115,10 +117,10 @@ inputs:
 Each phase is one `/ce:work` session ending in green tests and a `/ce:review`. Weeks are an estimate, part-time, now sequential (the earlier draft overlapped phases 2-3 and 4-5).
 
 ### Phase 0: Repo, toolchain, interviews start (2-3 days)
-- [ ] `git init`, push to GitHub, enable Pages for the current `index.html` so the free classifier is live from day one.
-- [ ] npm workspaces with `packages/engine` holding the current `src/engine.js` untouched; root `npm test` still runs the 20 tests.
-- [ ] TypeScript, Vitest, `ajv`, `yaml` added as dev dependencies; `engines.node` to `>=22`.
-- [ ] GitHub Actions: `npm ci && npm test && npm run build` on every push and pull request.
+- [x] `git init`, push to GitHub, enable Pages for the current `index.html` so the free classifier is live from day one.
+- [x] npm workspaces with `packages/engine` holding the current `src/engine.js` untouched; root `npm test` still runs the 20 tests.
+- [x] TypeScript, Vitest, `ajv`, `yaml` added as dev dependencies; `engines.node` to `>=22`.
+- [x] GitHub Actions: `npm ci && npm test && npm run build` on every push and pull request.
 - [ ] Book the 3-5 lawyer and consultant interviews now (moved from Phase 9). Questions: which Wave A documents they would pay for, and at what price per client.
 - Success: CI green on `main`; live URL in README.
 

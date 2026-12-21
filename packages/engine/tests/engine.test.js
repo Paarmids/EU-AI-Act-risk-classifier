@@ -1,4 +1,4 @@
-// Run: node --test tests/
+// Run: npm test (from the repo root or packages/engine)
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { classify } = require('../src/engine.js');
